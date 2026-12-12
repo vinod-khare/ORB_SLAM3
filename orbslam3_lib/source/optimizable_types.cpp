@@ -18,7 +18,7 @@
 
 #include "optimizable_types.h"
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 bool edge_se3_project_xyz_only_pose::read(std::istream &is)
 {
@@ -330,4 +330,4 @@ bool edge_inverse_sim3_project_xyz::write(std::ostream &os) const
     return os.good();
 }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

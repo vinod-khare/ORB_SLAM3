@@ -29,7 +29,7 @@
 
 #include <mutex>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 class system;
@@ -178,6 +178,6 @@ class local_mapping
     ofstream f_lm;
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam
 
 #endif // LOCAL_MAPPING_H

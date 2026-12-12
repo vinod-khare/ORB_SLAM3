@@ -19,7 +19,7 @@ class command_line_options
     std::string                  vocab_path;
     std::string                  settings_path;
     spdlog::level::level_enum    logging_level = spdlog::level::info;
-    ORB_SLAM3::viewer_settings   viewer;
+    zenslam::viewer_settings   viewer;
     folder_reader::settings      input;
     std::optional<std::string>   output_filename;
     std::optional<std::string>   output_folder;
@@ -27,5 +27,5 @@ class command_line_options
     bool                         save_ply    = false;
     bool                         use_viewer  = true;
     std::string                  slam_type   = "mono";
-    ORB_SLAM3::feature_overrides overrides;
+    zenslam::feature_overrides overrides;
 };

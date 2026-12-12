@@ -70,8 +70,8 @@ int main(int argc, char **argv)
         {
             std::ranges::transform(*name, name->begin(), [](unsigned char character) { return static_cast<char>(std::tolower(character)); });
         }
-        const auto descriptor = magic_enum::enum_cast<ORB_SLAM3::keypoint_descriptor_type>(descriptor_name);
-        const auto detector   = magic_enum::enum_cast<ORB_SLAM3::keypoint_detector_type>(detector_name);
+        const auto descriptor = magic_enum::enum_cast<zenslam::keypoint_descriptor_type>(descriptor_name);
+        const auto detector   = magic_enum::enum_cast<zenslam::keypoint_detector_type>(detector_name);
         if (!descriptor || !detector)
         {
             throw std::invalid_argument("Unknown detector or descriptor type");
@@ -95,7 +95,7 @@ int main(int argc, char **argv)
             throw std::runtime_error("No images found in sequence");
         }
         cv::theRNG().state = seed;
-        ORB_SLAM3::keypoint_extractor extractor(features, 1.2f, 8, 20, 7, *detector, *descriptor);
+        zenslam::keypoint_extractor extractor(features, 1.2f, 8, 20, 7, *detector, *descriptor);
         std::vector<cv::Mat>          training;
         std::size_t                   descriptor_count{};
         int                           sampled{};
@@ -106,7 +106,7 @@ int main(int argc, char **argv)
             {
                 throw std::runtime_error("Cannot decode image: " + images[index].string());
             }
-            std::vector<ORB_SLAM3::keypoint> keypoints;
+            std::vector<zenslam::keypoint> keypoints;
             std::vector<int>                 overlap{0, 0};
             cv::Mat                          descriptors;
             extractor(image, cv::noArray(), keypoints, descriptors, overlap);

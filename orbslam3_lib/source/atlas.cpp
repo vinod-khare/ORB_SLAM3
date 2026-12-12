@@ -23,7 +23,7 @@
 
 #include <spdlog/spdlog.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 atlas::atlas(int initial_key_frame_id) : _last_init_kf_id_map(initial_key_frame_id) { create_new_map(); }
@@ -270,4 +270,4 @@ std::map<long unsigned int, key_frame *> atlas::get_atlas_key_frames()
     return key_frames_by_id;
 }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

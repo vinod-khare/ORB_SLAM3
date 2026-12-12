@@ -21,7 +21,7 @@
 #include <cassert>
 #include <cmath>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 g2o::SE3Quat converter::to_se3_quat(const cv::Mat &transform)
@@ -208,4 +208,4 @@ Sophus::Sim3f converter::to_sophus(const g2o::Sim3 &similarity)
     return Sophus::Sim3f(Sophus::RxSO3d((float)similarity.scale(), similarity.rotation().matrix()).cast<float>(), similarity.translation().cast<float>());
 }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

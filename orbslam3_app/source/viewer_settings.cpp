@@ -7,7 +7,7 @@
 
 #include <yaml-cpp/yaml.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 namespace
 {
@@ -114,4 +114,4 @@ void read_viewer_settings(viewer_settings &settings, const YAML::Node &root, con
     }
 }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

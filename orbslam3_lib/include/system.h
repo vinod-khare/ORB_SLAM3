@@ -32,7 +32,7 @@
 #include <thread>
 #include <vector>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 using std::string;
@@ -50,13 +50,13 @@ class system
 {
   public:
     // Input sensor
-    using sensor_type                          = ORB_SLAM3::sensor_type;
-    static constexpr auto monocular     = ORB_SLAM3::monocular;
-    static constexpr auto stereo        = ORB_SLAM3::stereo;
-    static constexpr auto rgbd          = ORB_SLAM3::rgbd;
-    static constexpr auto imu_monocular = ORB_SLAM3::imu_monocular;
-    static constexpr auto imu_stereo    = ORB_SLAM3::imu_stereo;
-    static constexpr auto imu_rgbd      = ORB_SLAM3::imu_rgbd;
+    using sensor_type                          = zenslam::sensor_type;
+    static constexpr auto monocular     = zenslam::monocular;
+    static constexpr auto stereo        = zenslam::stereo;
+    static constexpr auto rgbd          = zenslam::rgbd;
+    static constexpr auto imu_monocular = zenslam::imu_monocular;
+    static constexpr auto imu_stereo    = zenslam::imu_stereo;
+    static constexpr auto imu_rgbd      = zenslam::imu_rgbd;
 
   public:
     // Takes ownership of parsed settings and launches the Local Mapping and Loop Closing threads.
@@ -242,6 +242,6 @@ class system
     string _vocabulary_file_path;
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam
 
 #endif // SYSTEM_H

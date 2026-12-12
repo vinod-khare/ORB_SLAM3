@@ -42,7 +42,7 @@
 
 #include <vtkMatrix4x4.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 map_drawer::map_drawer(atlas &atlas, const viewer_settings &settings) : _atlas(atlas), _settings(settings), _ground_truth(settings.ground_truth_path, settings.ground_truth_body_to_camera) {}
 map_drawer::~map_drawer() = default;
@@ -451,4 +451,4 @@ void map_drawer::release()
     _window   = nullptr;
     _renderer = nullptr;
 }
-} // namespace ORB_SLAM3
+} // namespace zenslam

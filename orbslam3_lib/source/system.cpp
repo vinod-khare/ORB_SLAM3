@@ -35,7 +35,7 @@
 #include <magic_enum/magic_enum.hpp>
 #include <spdlog/spdlog.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 system::system(const string &vocabulary_file, std::unique_ptr<settings> settings, const int initial_frame, const string &sequence)
@@ -1481,4 +1481,4 @@ std::string system::keypoint_detector_name() const { return std::string(magic_en
 
 std::string system::keypoint_descriptor_name() const { return std::string(magic_enum::enum_name(_settings->keypoint_descriptor())); }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

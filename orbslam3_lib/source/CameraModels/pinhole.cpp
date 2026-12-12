@@ -18,7 +18,7 @@
 
 #include "pinhole.h"
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 long unsigned int geometric_camera::next_id = 0;
@@ -166,4 +166,4 @@ bool pinhole::is_equal(const geometric_camera &pCam) const
     }
     return is_same_camera;
 }
-} // namespace ORB_SLAM3
+} // namespace zenslam

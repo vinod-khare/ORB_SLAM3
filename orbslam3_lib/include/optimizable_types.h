@@ -25,7 +25,7 @@
 #include <g2o/core/base_unary_edge.h>
 #include <g2o/types/sim3/sim3.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 class edge_se3_project_xyz_only_pose : public g2o::BaseUnaryEdge<2, Eigen::Vector2d, g2o::VertexSE3Expmap>
 {
@@ -171,7 +171,7 @@ class vertex_sim3_expmap : public g2o::BaseVertex<7, g2o::Sim3>
     bool _fix_scale;
 };
 
-class edge_sim3_project_xyz : public g2o::BaseBinaryEdge<2, Eigen::Vector2d, g2o::VertexSBAPointXYZ, ORB_SLAM3::vertex_sim3_expmap>
+class edge_sim3_project_xyz : public g2o::BaseBinaryEdge<2, Eigen::Vector2d, g2o::VertexSBAPointXYZ, zenslam::vertex_sim3_expmap>
 {
   public:
     edge_sim3_project_xyz();
@@ -180,7 +180,7 @@ class edge_sim3_project_xyz : public g2o::BaseBinaryEdge<2, Eigen::Vector2d, g2o
 
     void computeError()
     {
-        const auto                   v1 = static_cast<const ORB_SLAM3::vertex_sim3_expmap *>(_vertices[1]);
+        const auto                   v1 = static_cast<const zenslam::vertex_sim3_expmap *>(_vertices[1]);
         const auto v2 = static_cast<const g2o::VertexSBAPointXYZ *>(_vertices[0]);
 
         const auto obs(_measurement);
@@ -197,7 +197,7 @@ class edge_inverse_sim3_project_xyz : public g2o::BaseBinaryEdge<2, Eigen::Vecto
 
     void computeError()
     {
-        const auto                   v1 = static_cast<const ORB_SLAM3::vertex_sim3_expmap *>(_vertices[1]);
+        const auto                   v1 = static_cast<const zenslam::vertex_sim3_expmap *>(_vertices[1]);
         const auto v2 = static_cast<const g2o::VertexSBAPointXYZ *>(_vertices[0]);
 
         const auto obs(_measurement);
@@ -205,4 +205,4 @@ class edge_inverse_sim3_project_xyz : public g2o::BaseBinaryEdge<2, Eigen::Vecto
     }
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

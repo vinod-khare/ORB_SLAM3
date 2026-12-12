@@ -9,7 +9,7 @@ namespace YAML
 class Node;
 }
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 struct viewer_settings
@@ -37,4 +37,4 @@ struct viewer_settings
 viewer_settings read_viewer_settings(const std::string &settings_file, const std::string &ground_truth_path = {}, bool ground_truth_visible = false, bool correct_scale = false);
 void            read_viewer_settings(viewer_settings &settings, const YAML::Node &root, const std::string &settings_file);
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

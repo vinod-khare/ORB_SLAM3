@@ -24,7 +24,7 @@
 
 #include <spdlog/spdlog.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 long unsigned int map_point::next_id = 0;
@@ -641,4 +641,4 @@ void map_point::update_map(map *pMap)
     owner_map = pMap;
 }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

@@ -34,7 +34,7 @@
 #include <DBoW2/FeatureVector.h>
 #include <spdlog/spdlog.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 class map;
@@ -356,6 +356,6 @@ class key_frame
     }
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam
 
 #endif // KEY_FRAME_H

@@ -5,7 +5,7 @@
 
 #include <opencv2/core/mat.hpp>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 /** Native detector metadata, with octave set to the SLAM image-pyramid level. */
@@ -80,4 +80,4 @@ inline std::vector<cv::Mat> descriptor_vector(const std::vector<keypoint> &keypo
     return descriptors;
 }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

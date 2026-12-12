@@ -1,6 +1,6 @@
 #pragma once
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 class viewer_control
 {
@@ -14,4 +14,4 @@ class viewer_control
     virtual int  dbow_version() const                = 0;
     virtual void set_dbow_version(int version)       = 0;
 };
-} // namespace ORB_SLAM3
+} // namespace zenslam

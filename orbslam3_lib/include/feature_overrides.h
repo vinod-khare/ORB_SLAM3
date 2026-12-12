@@ -3,7 +3,7 @@
 #include <optional>
 #include <string>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 struct feature_overrides
@@ -15,4 +15,4 @@ struct feature_overrides
     std::optional<bool> use_optical_flow;
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

@@ -21,7 +21,7 @@
 #include <cmath>
 #include <iostream>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 namespace imu
@@ -443,4 +443,4 @@ calib::calib(const calib &other)
 
 } // namespace imu
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

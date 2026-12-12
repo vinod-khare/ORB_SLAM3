@@ -65,7 +65,7 @@
 using namespace cv;
 using namespace std;
 
-namespace ORB_SLAM3
+namespace zenslam
 {
     constexpr auto PATCH_SIZE      = 31;
     constexpr auto HALF_PATCH_SIZE = 15;
@@ -837,4 +837,4 @@ void keypoint_extractor::compute_pyramid(const cv::Mat& image)
     }
 }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

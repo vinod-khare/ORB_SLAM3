@@ -25,7 +25,7 @@
 
 #include <spdlog/spdlog.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 place_vocabulary::place_vocabulary(const std::string &filename, int dbow_version) : _filename(filename) { set_version(dbow_version); }
@@ -121,4 +121,4 @@ double place_vocabulary::score(const DBoW2::BowVector &left, const DBoW2::BowVec
     const std::shared_lock lock(_mutex);
     return _version == 2 ? _dbow2->score(left, right) : _dbow3->score(left, right);
 }
-} // namespace ORB_SLAM3
+} // namespace zenslam

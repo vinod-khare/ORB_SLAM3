@@ -44,10 +44,10 @@ using namespace std;
 
 namespace
 {
-    class system_viewer_control final : public ORB_SLAM3::viewer_control
+    class system_viewer_control final : public zenslam::viewer_control
     {
     public:
-        system_viewer_control(ORB_SLAM3::system& system, ORB_SLAM3::tracking& tracker) : _system(system), _tracker(tracker)
+        system_viewer_control(zenslam::system& system, zenslam::tracking& tracker) : _system(system), _tracker(tracker)
         {
         }
 
@@ -71,8 +71,8 @@ namespace
         void              set_dbow_version(const int version) override { _system.set_dbow_version(version); }
 
     private:
-        ORB_SLAM3::system&   _system;
-        ORB_SLAM3::tracking& _tracker;
+        zenslam::system&   _system;
+        zenslam::tracking& _tracker;
     };
 } // namespace
 
@@ -162,23 +162,23 @@ int main(int argc, char** argv)
 
         // Create SLAM system
         const auto sensor =
-            stereo ? (inertial ? ORB_SLAM3::system::imu_stereo : ORB_SLAM3::system::stereo) : inertial ? ORB_SLAM3::system::imu_monocular : ORB_SLAM3::system::monocular;
-        auto              settings = std::make_unique<ORB_SLAM3::settings>(settings_path, sensor, options.overrides);
-        ORB_SLAM3::system SLAM(vocab_path, std::move(settings), 0, output_filename);
+            stereo ? (inertial ? zenslam::system::imu_stereo : zenslam::system::stereo) : inertial ? zenslam::system::imu_monocular : zenslam::system::monocular;
+        auto              settings = std::make_unique<zenslam::settings>(settings_path, sensor, options.overrides);
+        zenslam::system SLAM(vocab_path, std::move(settings), 0, output_filename);
         const auto        image_scale = SLAM.get_image_scale();
 
-        std::unique_ptr<ORB_SLAM3::frame_drawer> frame_drawer;
-        std::unique_ptr<ORB_SLAM3::map_drawer>   map_drawer;
-        std::unique_ptr<ORB_SLAM3::viewer>       viewer;
+        std::unique_ptr<zenslam::frame_drawer> frame_drawer;
+        std::unique_ptr<zenslam::map_drawer>   map_drawer;
+        std::unique_ptr<zenslam::viewer>       viewer;
         system_viewer_control                    viewer_controls(SLAM, *SLAM.get_tracker());
         std::jthread                             viewer_thread;
 
         if (use_viewer)
         {
-            frame_drawer        = std::make_unique<ORB_SLAM3::frame_drawer>(*SLAM.get_atlas());
+            frame_drawer        = std::make_unique<zenslam::frame_drawer>(*SLAM.get_atlas());
             frame_drawer->_both = stereo;
-            map_drawer          = std::make_unique<ORB_SLAM3::map_drawer>(*SLAM.get_atlas(), options.viewer);
-            viewer              = std::make_unique<ORB_SLAM3::viewer>(viewer_controls, *frame_drawer, *map_drawer, image_scale, options.viewer);
+            map_drawer          = std::make_unique<zenslam::map_drawer>(*SLAM.get_atlas(), options.viewer);
+            viewer              = std::make_unique<zenslam::viewer>(viewer_controls, *frame_drawer, *map_drawer, image_scale, options.viewer);
             viewer->set_sequence
             (
                 fmt::format
@@ -214,7 +214,7 @@ int main(int argc, char** argv)
                 [&viewer] { viewer->release(); }
             );
 
-            viewer_thread = std::jthread(&ORB_SLAM3::viewer::run, viewer.get());
+            viewer_thread = std::jthread(&zenslam::viewer::run, viewer.get());
         }
 
         const auto stop_viewer = [&]
@@ -231,7 +231,7 @@ int main(int argc, char** argv)
 
         try
         {
-            const ORB_SLAM3::time_this playback_timer(playback_time);
+            const zenslam::time_this playback_timer(playback_time);
 
             SLAM.statistics().start();
 
@@ -264,7 +264,7 @@ int main(int argc, char** argv)
 
                 std::chrono::steady_clock::duration frontend_time { };
                 {
-                    const ORB_SLAM3::time_this timer(frontend_time);
+                    const zenslam::time_this timer(frontend_time);
 
                     if (stereo)
                     {
@@ -286,7 +286,7 @@ int main(int argc, char** argv)
 
                     frame_drawer->update(*tracker);
 
-                    if (tracker->current_frame.is_set() && tracker->state == ORB_SLAM3::tracking::OK)
+                    if (tracker->current_frame.is_set() && tracker->state == zenslam::tracking::OK)
                     {
                         map_drawer->set_current_camera_pose(tracker->current_frame.get_pose(), SLAM.get_atlas()->get_current_map()->get_id());
                     }
@@ -308,7 +308,7 @@ int main(int argc, char** argv)
                     (
                         {
                             .processing      = statistics,
-                            .camera_to_world = current_frame.is_set() && SLAM.get_tracker()->state == ORB_SLAM3::tracking::OK
+                            .camera_to_world = current_frame.is_set() && SLAM.get_tracker()->state == zenslam::tracking::OK
                                                    ? std::optional { current_frame.get_pose().inverse() }
                                                    : std::nullopt,
                             .sequence_frame        = static_cast<std::size_t>(ni + 1),

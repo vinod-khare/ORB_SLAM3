@@ -39,7 +39,7 @@ namespace
 {
 struct kalibr_camera
 {
-    ORB_SLAM3::settings::camera_model_type type;
+    zenslam::settings::camera_model_type type;
     std::vector<float>                     parameters; // ORB-SLAM3 camera model parameters
     std::vector<float>                     distortion; // OpenCV radtan coefficients, empty if none
     cv::Size                               resolution;
@@ -124,18 +124,18 @@ kalibr_camera read_kalibr_camera(const YAML::Node &calibration, const std::strin
 
     if (distortion_model == "equidistant")
     {
-        result.type                   = ORB_SLAM3::settings::kannala_brandt;
+        result.type                   = zenslam::settings::kannala_brandt;
         const auto k1k4 = read_values<float>(camera["distortion_coeffs"], name + ".distortion_coeffs", 4, calibration_path);
         result.parameters.insert(result.parameters.end(), k1k4.begin(), k1k4.end());
     }
     else if (distortion_model == "radtan")
     {
-        result.type       = ORB_SLAM3::settings::pinhole;
+        result.type       = zenslam::settings::pinhole;
         result.distortion = read_values<float>(camera["distortion_coeffs"], name + ".distortion_coeffs", 4, calibration_path);
     }
     else if (distortion_model == "none")
     {
-        result.type = ORB_SLAM3::settings::pinhole;
+        result.type = zenslam::settings::pinhole;
     }
     else
     {
@@ -146,18 +146,18 @@ kalibr_camera read_kalibr_camera(const YAML::Node &calibration, const std::strin
     return result;
 }
 
-std::unique_ptr<ORB_SLAM3::geometric_camera> make_camera(const kalibr_camera &camera)
+std::unique_ptr<zenslam::geometric_camera> make_camera(const kalibr_camera &camera)
 {
-    if (camera.type == ORB_SLAM3::settings::kannala_brandt)
+    if (camera.type == zenslam::settings::kannala_brandt)
     {
-        return std::make_unique<ORB_SLAM3::kannala_brandt8>(camera.parameters);
+        return std::make_unique<zenslam::kannala_brandt8>(camera.parameters);
     }
 
-    return std::make_unique<ORB_SLAM3::pinhole>(camera.parameters);
+    return std::make_unique<zenslam::pinhole>(camera.parameters);
 }
 } // namespace
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 template <> float settings::read_parameter<float>(cv::FileStorage &fSettings, const std::string &name, bool &found, const bool required)
@@ -843,4 +843,4 @@ ostream &operator<<(std::ostream &output, const settings &settings)
 
     return output;
 }
-}; // namespace ORB_SLAM3
+}; // namespace zenslam

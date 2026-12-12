@@ -30,7 +30,7 @@
 #include <g2o/solvers/dense/linear_solver_dense.h>
 #include <g2o/types/sim3/types_seven_dof_expmap.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 class loop_closing;
@@ -131,6 +131,6 @@ class optimizer
 
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam
 
 #endif // OPTIMIZER_H

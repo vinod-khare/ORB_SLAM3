@@ -33,7 +33,7 @@
 #include <g2o/core/base_vertex.h>
 #include <g2o/types/sba/types_sba.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 class key_frame;
@@ -813,4 +813,4 @@ class edge_4dof : public g2o::BaseBinaryEdge<6, vector_6d, vertex_pose_4dof, ver
     Eigen::Vector3d relative_translation;
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

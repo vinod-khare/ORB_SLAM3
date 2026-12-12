@@ -2,7 +2,7 @@
 
 #include <chrono>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 /** Writes monotonic elapsed time to the supplied duration when the scope exits. */
@@ -24,4 +24,4 @@ class time_this
     std::chrono::steady_clock::duration  &_time;
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

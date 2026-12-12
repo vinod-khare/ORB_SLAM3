@@ -37,7 +37,7 @@ class vtkCellArray;
 class vtkRenderWindow;
 class vtkWindowToImageFilter;
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 class map_drawer
 {
@@ -74,4 +74,4 @@ class map_drawer
     vtkSmartPointer<vtkRenderWindow>              _window;
     vtkSmartPointer<vtkWindowToImageFilter>       _capture;
 };
-} // namespace ORB_SLAM3
+} // namespace zenslam

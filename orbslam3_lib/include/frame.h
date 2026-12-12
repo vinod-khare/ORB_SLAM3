@@ -39,7 +39,7 @@
 #include <sophus/geometry.hpp>
 #include <spdlog/spdlog.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 #define FRAME_GRID_ROWS 48
 #define FRAME_GRID_COLS 64
@@ -323,4 +323,4 @@ class frame
     Sophus::SE3<double> test_pose;
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

@@ -65,7 +65,7 @@ TEST_CASE("Text vocabularies are rejected by the binary loader", "[dbow-binary]"
     const vocabulary_file file;
     std::ofstream(file.path) << "2 6 0 0\n";
     const auto backend = GENERATE(DBOW_BACKENDS);
-    REQUIRE_THROWS(ORB_SLAM3::place_vocabulary(file.path.string(), backend));
+    REQUIRE_THROWS(zenslam::place_vocabulary(file.path.string(), backend));
 }
 
 TEST_CASE("Missing and empty binary vocabularies are rejected", "[dbow-binary]")
@@ -73,9 +73,9 @@ TEST_CASE("Missing and empty binary vocabularies are rejected", "[dbow-binary]")
     const vocabulary_file file;
     const auto backend = GENERATE(DBOW_BACKENDS);
     std::filesystem::resize_file(file.path, 0);
-    REQUIRE_THROWS(ORB_SLAM3::place_vocabulary(file.path.string(), backend));
+    REQUIRE_THROWS(zenslam::place_vocabulary(file.path.string(), backend));
     std::filesystem::remove(file.path);
-    REQUIRE_THROWS(ORB_SLAM3::place_vocabulary(file.path.string(), backend));
+    REQUIRE_THROWS(zenslam::place_vocabulary(file.path.string(), backend));
 }
 
 TEST_CASE("DBoW2 rejects truncated binary vocabulary payloads", "[dbow-binary]")
@@ -84,7 +84,7 @@ TEST_CASE("DBoW2 rejects truncated binary vocabulary payloads", "[dbow-binary]")
     const auto            size     = std::filesystem::file_size(file.path);
     const auto            retained = GENERATE(13u, 32u, 100u);
     std::filesystem::resize_file(file.path, std::min<std::uintmax_t>(retained, size - 1));
-    REQUIRE_THROWS(ORB_SLAM3::place_vocabulary(file.path.string(), 2));
+    REQUIRE_THROWS(zenslam::place_vocabulary(file.path.string(), 2));
 }
 
 TEST_CASE("Place recognition accepts the supported binary and floating-point descriptor formats", "[dbow]")
@@ -92,7 +92,7 @@ TEST_CASE("Place recognition accepts the supported binary and floating-point des
     const auto backend = GENERATE(DBOW_BACKENDS);
     const auto                  format  = GENERATE(std::pair{CV_8U, 32}, std::pair{CV_8U, 64}, std::pair{CV_32F, 64}, std::pair{CV_32F, 128}, std::pair{CV_32F, 200}, std::pair{CV_32F, 120});
     const vocabulary_file       file(0, 0, format.first, format.second);
-    ORB_SLAM3::place_vocabulary vocabulary(file.path.string(), backend);
+    zenslam::place_vocabulary vocabulary(file.path.string(), backend);
     REQUIRE(vocabulary.descriptor_type() == format.first);
     REQUIRE(vocabulary.descriptor_size() == format.second);
     DBoW2::BowVector     bow;
@@ -116,7 +116,7 @@ TEST_CASE("Place recognition rejects features that do not match the vocabulary f
 {
     const vocabulary_file       file(0, 0, CV_32F, 128);
     const auto backend = GENERATE(DBOW_BACKENDS);
-    ORB_SLAM3::place_vocabulary vocabulary(file.path.string(), backend);
+    zenslam::place_vocabulary vocabulary(file.path.string(), backend);
     DBoW2::BowVector            bow;
     DBoW2::FeatureVector        nodes;
     bow[1] = 0.5;
@@ -134,7 +134,7 @@ TEST_CASE("Shallow vocabularies retain discriminative feature nodes for matching
     const auto            format  = GENERATE(std::pair{CV_8U, 32}, std::pair{CV_32F, 128});
     const vocabulary_file file(0, 0, format.first, format.second);
     write_vocabulary_fixture(file.path.string(), 0, 0, format.first, format.second, levels);
-    ORB_SLAM3::place_vocabulary vocabulary(file.path.string(), backend);
+    zenslam::place_vocabulary vocabulary(file.path.string(), backend);
     DBoW2::BowVector            bow;
     DBoW2::FeatureVector        nodes;
     vocabulary.transform(file.features, bow, nodes, 4);
@@ -164,7 +164,7 @@ TEST_CASE("Shallow vocabularies retain discriminative feature nodes for matching
 TEST_CASE("DBoW backends preserve word IDs, feature nodes, scores and runtime switching", "[dbow]")
 {
     const vocabulary_file       file;
-    ORB_SLAM3::place_vocabulary vocabulary(file.path.string());
+    zenslam::place_vocabulary vocabulary(file.path.string());
     REQUIRE(vocabulary.version() == 2);
     REQUIRE(vocabulary.size() == 64);
     DBoW2::BowVector     bow;
@@ -202,7 +202,7 @@ TEST_CASE("Failed backend switches retain a usable vocabulary", "[dbow]")
 {
     vocabulary_file             file;
     const auto initial = GENERATE(DBOW_BACKENDS);
-    ORB_SLAM3::place_vocabulary vocabulary(file.path.string(), initial);
+    zenslam::place_vocabulary vocabulary(file.path.string(), initial);
     std::filesystem::remove(file.path);
     REQUIRE_THROWS(vocabulary.set_version(5 - initial));
     REQUIRE(vocabulary.version() == initial);
@@ -220,7 +220,7 @@ TEST_CASE("DBoW backends agree for every binary-vocabulary scoring and weighting
     const int weighting = GENERATE(0, 1, 2, 3);
     CAPTURE(scoring, weighting);
     const vocabulary_file       file(scoring, weighting);
-    ORB_SLAM3::place_vocabulary vocabulary(file.path.string());
+    zenslam::place_vocabulary vocabulary(file.path.string());
     const std::vector<cv::Mat>  subset(file.features.begin(), file.features.begin() + 16);
     DBoW2::BowVector            reference;
     DBoW2::BowVector            candidate;
@@ -241,7 +241,7 @@ TEST_CASE("DBoW backends agree for every binary-vocabulary scoring and weighting
 TEST_CASE("Vocabulary queries remain valid while the backend changes", "[dbow]")
 {
     const vocabulary_file       file;
-    ORB_SLAM3::place_vocabulary vocabulary(file.path.string());
+    zenslam::place_vocabulary vocabulary(file.path.string());
     DBoW2::BowVector            expected;
     DBoW2::FeatureVector        expected_nodes;
     vocabulary.transform(file.features, expected, expected_nodes, 4);
@@ -277,7 +277,7 @@ TEST_CASE("Vocabulary queries remain valid while the backend changes", "[dbow]")
     REQUIRE(queries.load() > 0);
 }
 #else
-TEST_CASE("Unavailable DBoW3 is rejected before loading a vocabulary", "[dbow]") { REQUIRE_THROWS_WITH(ORB_SLAM3::place_vocabulary("missing.dbow3", 3), "Code not compiled with DBoW3"); }
+TEST_CASE("Unavailable DBoW3 is rejected before loading a vocabulary", "[dbow]") { REQUIRE_THROWS_WITH(zenslam::place_vocabulary("missing.dbow3", 3), "Code not compiled with DBoW3"); }
 #endif
 
 TEST_CASE("Full ORB binary vocabulary preserves DBoW word and node identities", "[.][dbow-full]")
@@ -287,7 +287,7 @@ TEST_CASE("Full ORB binary vocabulary preserves DBoW word and node identities", 
     {
         SKIP("Set ORBSLAM3_TEST_VOCABULARY to an ORBvoc.dbow3 path");
     }
-    ORB_SLAM3::place_vocabulary vocabulary(filename);
+    zenslam::place_vocabulary vocabulary(filename);
     const auto                  words = vocabulary.size();
     cv::Mat                     descriptors(256, 32, CV_8U);
     cv::RNG                     random(42);

@@ -5,7 +5,7 @@
 #include <list>
 #include <vector>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 class keypoint_distribution_node
@@ -24,4 +24,4 @@ class keypoint_distribution_node
     bool                                            is_terminal;
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

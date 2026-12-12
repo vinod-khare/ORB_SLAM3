@@ -7,7 +7,7 @@
 
 #include <fmt/chrono.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 void viewer_statistics::record(const sample &frame)
@@ -50,4 +50,4 @@ std::string viewer_statistics::format_timestamp(double seconds)
     return fmt::format("{:%Y-%m-%d %H:%M:%S}.{:03} UTC", fmt::gmtime(static_cast<std::time_t>(whole_seconds.count())), (milliseconds - whole_seconds).count());
 }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

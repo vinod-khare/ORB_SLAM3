@@ -29,12 +29,12 @@ TEST_CASE("Ground truth reads TUM text and EuRoC CSV with camera offsets", "[gro
 {
     const ground_truth_file file;
     file.write("# timestamp tx ty tz qx qy qz qw\n\n  1\t0 0 0 0 0 0 1\n2 1 0 0 0 0 0 1\n3 0 1 0 0 0 0 1\n");
-    const ORB_SLAM3::ground_truth_trajectory tum(file.path.string());
+    const zenslam::ground_truth_trajectory tum(file.path.string());
     REQUIRE(tum.samples().size() == 3);
     REQUIRE(tum.samples()[1].first == 2.0);
     REQUIRE(tum.samples()[1].second.isApprox(Eigen::Vector3d(1, 0, 0)));
     file.write("#timestamp [ns],p_x,p_y,p_z,q_w,q_x,q_y,q_z\n1000000000,0,0,0,1,0,0,0,0,0,0\n2000000000,1,0,0,0,0,0,1,0,0,0\n");
-    const ORB_SLAM3::ground_truth_trajectory csv(file.path.string(), Sophus::SE3d(Eigen::Quaterniond::Identity(), Eigen::Vector3d(1, 0, 0)));
+    const zenslam::ground_truth_trajectory csv(file.path.string(), Sophus::SE3d(Eigen::Quaterniond::Identity(), Eigen::Vector3d(1, 0, 0)));
     REQUIRE(csv.samples().size() == 2);
     REQUIRE(csv.samples()[1].first == 2.0);
     REQUIRE(csv.samples()[0].second.isApprox(Eigen::Vector3d(1, 0, 0)));
@@ -47,7 +47,7 @@ TEST_CASE("Ground truth reads TUM text and EuRoC CSV with camera offsets", "[gro
     REQUIRE(csv.pose_at(2)->translation().isApprox(csv.samples()[1].second));
     REQUIRE_FALSE(csv.pose_at(0.9));
     REQUIRE_FALSE(csv.pose_at(2.1));
-    REQUIRE(ORB_SLAM3::ground_truth_trajectory("").samples().empty());
+    REQUIRE(zenslam::ground_truth_trajectory("").samples().empty());
 }
 
 TEST_CASE("Ground truth rejects malformed poses and unordered timestamps", "[ground_truth]")
@@ -66,21 +66,21 @@ TEST_CASE("Ground truth rejects malformed poses and unordered timestamps", "[gro
     {
         CAPTURE(text);
         file.write(text);
-        REQUIRE_THROWS(ORB_SLAM3::ground_truth_trajectory(file.path.string()));
+        REQUIRE_THROWS(zenslam::ground_truth_trajectory(file.path.string()));
     }
-    REQUIRE_THROWS(ORB_SLAM3::ground_truth_trajectory(file.path.string() + ".missing"));
+    REQUIRE_THROWS(zenslam::ground_truth_trajectory(file.path.string() + ".missing"));
 }
 
 TEST_CASE("Ground truth aligns interpolated poses and optionally corrects scale", "[ground_truth]")
 {
     const ground_truth_file file;
     file.write("1 0 0 0 0 0 0 1\n2 1 0 0 0 0 0 1\n3 0 1 0 0 0 0 1\n4 1 1 0 0 0 0 1\n");
-    const ORB_SLAM3::ground_truth_trajectory trajectory(file.path.string());
+    const zenslam::ground_truth_trajectory trajectory(file.path.string());
     const auto rotation = Eigen::AngleAxisd(0.4, Eigen::Vector3d::UnitZ()).toRotationMatrix();
     const Eigen::Vector3d                    translation(3, 4, 5);
     for (const auto scale : {1.0, 2.5})
     {
-        ORB_SLAM3::trajectory_samples estimate;
+        zenslam::trajectory_samples estimate;
         for (const auto timestamp : {1.2, 1.6, 2.3, 2.8, 3.7})
         {
             const auto pose = trajectory.pose_at(timestamp);
@@ -109,7 +109,7 @@ TEST_CASE("Ground truth aligns interpolated poses and optionally corrects scale"
     },
         true));
     file.write("1 0 0 0 0 0 0 1\n2 1 0 0 0 0 0 1\n3 2 0 0 0 0 0 1\n");
-    const ORB_SLAM3::ground_truth_trajectory line(file.path.string());
+    const zenslam::ground_truth_trajectory line(file.path.string());
     REQUIRE_FALSE(line.alignment(line.samples(), true));
 }
 
@@ -122,16 +122,16 @@ TEST_CASE("Ground truth viewer settings use Kalibr camera-to-IMU calibration", "
                  "data:\n  calibration:\n    file: " +
                  calibration.path.string() + "\n");
     calibration.write("cam0:\n  T_cam_imu: [[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3], [0, 0, 0, 1]]\n");
-    const auto settings = ORB_SLAM3::read_viewer_settings(config.path.string(), "ground_truth.csv", true, true);
+    const auto settings = zenslam::read_viewer_settings(config.path.string(), "ground_truth.csv", true, true);
     REQUIRE(settings.ground_truth_path == "ground_truth.csv");
     REQUIRE(settings.ground_truth_visible);
     REQUIRE(settings.ground_truth_correct_scale);
     REQUIRE(settings.ground_truth_body_to_camera.translation().isApprox(Eigen::Vector3d(-1, -2, -3)));
     calibration.write("cam0:\n  T_cam_imu: [[1, 0], [0, 1]]\n");
-    REQUIRE_THROWS(ORB_SLAM3::read_viewer_settings(config.path.string(), "ground_truth.csv"));
+    REQUIRE_THROWS(zenslam::read_viewer_settings(config.path.string(), "ground_truth.csv"));
     calibration.write("cam0:\n  T_cam_imu: [[2, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]\n");
-    REQUIRE_THROWS(ORB_SLAM3::read_viewer_settings(config.path.string(), "ground_truth.csv"));
-    REQUIRE_NOTHROW(ORB_SLAM3::read_viewer_settings(config.path.string()));
+    REQUIRE_THROWS(zenslam::read_viewer_settings(config.path.string(), "ground_truth.csv"));
+    REQUIRE_NOTHROW(zenslam::read_viewer_settings(config.path.string()));
 }
 
 TEST_CASE("Viewer settings reject non-finite values and invalid image scales")
@@ -143,12 +143,12 @@ TEST_CASE("Viewer settings reject non-finite values and invalid image scales")
     auto                    non_finite_setting = settings;
     non_finite_setting.replace(non_finite_setting.find("Viewer.PointSize: 2.0"), std::string("Viewer.PointSize: 2.0").size(), "Viewer.PointSize: .Nan");
     config.write(non_finite_setting);
-    REQUIRE_THROWS(ORB_SLAM3::read_viewer_settings(config.path.string()));
+    REQUIRE_THROWS(zenslam::read_viewer_settings(config.path.string()));
 
     for (const auto &scale : {"0.0", "-1.0", ".Inf"})
     {
         config.write(settings + "Viewer.imageViewScale: " + scale + "\n");
-        REQUIRE_THROWS(ORB_SLAM3::read_viewer_settings(config.path.string()));
+        REQUIRE_THROWS(zenslam::read_viewer_settings(config.path.string()));
     }
 }
 
@@ -156,29 +156,29 @@ TEST_CASE("Map view ground-truth layer renders and toggles independently", "[.vi
 {
     const ground_truth_file file;
     file.write("1 0 0 0 0 0 0 1\n2 0.3 0 0 0 0 0 1\n3 0.3 0.3 0 0 0 0 1\n4 0 0.3 0 0 0 0 1\n");
-    ORB_SLAM3::viewer_settings settings{0.05f, 1.f, 1.f, 2.f, 0.08f, 3.f, 0.f, -0.7f, -1.8f, 500.f, 1.f};
+    zenslam::viewer_settings settings{0.05f, 1.f, 1.f, 2.f, 0.08f, 3.f, 0.f, -0.7f, -1.8f, 500.f, 1.f};
     settings.ground_truth_path = file.path.string();
-    ORB_SLAM3::atlas              atlas(0);
+    zenslam::atlas              atlas(0);
     auto                         *map = atlas.get_current_map();
-    ORB_SLAM3::keypoint_extractor extractor(100, 1.2f, 1, 20, 7);
-    ORB_SLAM3::camera_vector      cameras;
-    cameras.push_back(std::make_unique<ORB_SLAM3::pinhole>(std::vector<float>{200, 200, 128, 128}));
+    zenslam::keypoint_extractor extractor(100, 1.2f, 1, 20, 7);
+    zenslam::camera_vector      cameras;
+    cameras.push_back(std::make_unique<zenslam::pinhole>(std::vector<float>{200, 200, 128, 128}));
     cv::Mat image(256, 256, CV_8UC1);
     cv::RNG random(42);
     random.fill(image, cv::RNG::UNIFORM, 0, 256);
-    const ORB_SLAM3::ground_truth_trajectory           trajectory(file.path.string());
-    std::vector<std::unique_ptr<ORB_SLAM3::key_frame>> keyframes;
+    const zenslam::ground_truth_trajectory           trajectory(file.path.string());
+    std::vector<std::unique_ptr<zenslam::key_frame>> keyframes;
     for (const auto timestamp : {1.25, 2.25, 3.25})
     {
-        ORB_SLAM3::frame frame(timestamp, nullptr, 40);
-        ORB_SLAM3::tracking::extract_features(frame, extractor, image, cameras);
+        zenslam::frame frame(timestamp, nullptr, 40);
+        zenslam::tracking::extract_features(frame, extractor, image, cameras);
         frame.dataset                  = 0;
         const Eigen::Vector3f position = trajectory.pose_at(timestamp)->translation().cast<float>();
         frame.set_pose(Sophus::SE3f(Eigen::Quaternionf::Identity(), -position));
-        keyframes.push_back(std::make_unique<ORB_SLAM3::key_frame>(frame, map, nullptr));
+        keyframes.push_back(std::make_unique<zenslam::key_frame>(frame, map, nullptr));
         map->add_key_frame(keyframes.back().get());
     }
-    ORB_SLAM3::map_drawer drawer(atlas, settings);
+    zenslam::map_drawer drawer(atlas, settings);
     std::array<bool, 7>   layers{false, false, false, false, false, false, false};
     const auto            hidden = drawer.render(640, 480, layers);
     layers[5]                    = true;
@@ -222,11 +222,11 @@ TEST_CASE("Map view ground-truth layer renders and toggles independently", "[.vi
 
 TEST_CASE("Camera trail preserves hidden frames without bridging tracking loss or maps", "[.viewer_render][camera_trajectory_render]")
 {
-    const ORB_SLAM3::viewer_settings     settings{0.05f, 1.f, 1.f, 2.f, 0.08f, 3.f, 0.f, -0.7f, -1.8f, 500.f, 1.f};
-    ORB_SLAM3::atlas                     atlas(0);
-    ORB_SLAM3::map_drawer                actual(atlas, settings);
-    ORB_SLAM3::map_drawer                expected(atlas, settings);
-    ORB_SLAM3::map_drawer                continuous(atlas, settings);
+    const zenslam::viewer_settings     settings{0.05f, 1.f, 1.f, 2.f, 0.08f, 3.f, 0.f, -0.7f, -1.8f, 500.f, 1.f};
+    zenslam::atlas                     atlas(0);
+    zenslam::map_drawer                actual(atlas, settings);
+    zenslam::map_drawer                expected(atlas, settings);
+    zenslam::map_drawer                continuous(atlas, settings);
     const std::array<Eigen::Vector3f, 6> positions{
         {{0, 0, 0}, {0.15f, 0, 0}, {0.35f, 0.15f, 0}, {0.5f, 0.15f, 0}, {0.7f, 0, 0}, {0.85f, 0, 0}}
     };

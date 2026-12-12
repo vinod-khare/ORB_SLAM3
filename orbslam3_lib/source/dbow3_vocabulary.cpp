@@ -7,7 +7,7 @@
 #include <DBow3/Vocabulary.h>
 #endif
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 #if ORB_SLAM3_HAS_DBOW3
 class binary_dbow3_vocabulary : public DBoW3::Vocabulary
@@ -81,4 +81,4 @@ double dbow3_vocabulary::score(const std::map<unsigned int, double> &, const std
 
 #endif
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

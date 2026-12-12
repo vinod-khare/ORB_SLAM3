@@ -24,7 +24,7 @@
 
 #include <assert.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 class kannala_brandt8 : public geometric_camera
 {
@@ -119,6 +119,6 @@ class kannala_brandt8 : public geometric_camera
 
     void triangulate(const cv::Point2f &p1, const cv::Point2f &p2, const Eigen::Matrix<float, 3, 4> &Tcw1, const Eigen::Matrix<float, 3, 4> &Tcw2, Eigen::Vector3f &x3D);
 };
-} // namespace ORB_SLAM3
+} // namespace zenslam
 
 #endif // CAMERAMODELS_KANNALABRANDT8_H

@@ -45,7 +45,7 @@
 #include <hello_imgui/texture_gpu.h>
 #include <spdlog/spdlog.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 namespace
 {
@@ -537,4 +537,4 @@ void viewer::release()
     _stop_requested = false;
     _stopped        = _finished.load();
 }
-} // namespace ORB_SLAM3
+} // namespace zenslam

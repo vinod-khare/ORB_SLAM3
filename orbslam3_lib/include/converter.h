@@ -29,7 +29,7 @@
 #include <sophus/geometry.hpp>
 #include <sophus/sim3.hpp>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 /** Converts poses, rotations, and vectors between OpenCV, Eigen, g2o, and Sophus. */
@@ -76,4 +76,4 @@ class converter
     static Sophus::Sim3f      to_sophus(const g2o::Sim3 &similarity);
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

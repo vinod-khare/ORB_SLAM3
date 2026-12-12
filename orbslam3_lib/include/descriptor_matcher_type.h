@@ -1,6 +1,6 @@
 #pragma once
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 enum class descriptor_matcher_type
@@ -9,4 +9,4 @@ enum class descriptor_matcher_type
     flann
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

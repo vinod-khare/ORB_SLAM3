@@ -25,7 +25,7 @@
 
 #include <opencv2/opencv.hpp>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 class sim3_solver
@@ -125,6 +125,6 @@ class sim3_solver
     geometric_camera &_camera;
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam
 
 #endif // SIM3_SOLVER_H

@@ -16,7 +16,7 @@ TEST_CASE("OpenCV two-view reconstruction recovers planar and nonplanar scenes",
     const auto calibration = (Eigen::Matrix3f() << 500, 0, 320, 0, 510, 240, 0, 0, 1).finished();
     const auto rotation    = Eigen::AngleAxisf(0.12f, Eigen::Vector3f::UnitY()).toRotationMatrix();
     const Eigen::Vector3f                 translation(0.7f, -0.15f, 0.05f);
-    ORB_SLAM3::two_view_reconstruction    reconstruction(calibration);
+    zenslam::two_view_reconstruction    reconstruction(calibration);
     std::mt19937                          random(42);
     std::uniform_real_distribution<float> xy(planar ? -4.0f : -1.5f, planar ? 4.0f : 1.5f);
     std::uniform_real_distribution<float> depth(3.0f, 7.0f);
@@ -87,7 +87,7 @@ TEST_CASE("OpenCV two-view reconstruction recovers planar and nonplanar scenes",
 TEST_CASE("Two-view reconstruction rejects inadequate and degenerate geometry", "[two_view]")
 {
     const auto calibration = (Eigen::Matrix3f() << 500, 0, 320, 0, 500, 240, 0, 0, 1).finished();
-    ORB_SLAM3::two_view_reconstruction reconstruction(calibration);
+    zenslam::two_view_reconstruction reconstruction(calibration);
     Sophus::SE3f                       pose(Eigen::Matrix3f::Identity(), Eigen::Vector3f(1, 2, 3));
     std::vector<cv::Point3f>           points{cv::Point3f(1, 2, 3)};
     std::vector<bool>                  triangulated{true};
@@ -186,7 +186,7 @@ TEST_CASE("Two-view reconstruction rejects inadequate and degenerate geometry", 
 TEST_CASE("Two-view reconstruction validates estimator parameters", "[two_view]")
 {
     const Eigen::Matrix3f calibration = Eigen::Matrix3f::Identity();
-    REQUIRE_THROWS_AS(ORB_SLAM3::two_view_reconstruction(calibration, 0), std::invalid_argument);
-    REQUIRE_THROWS_AS(ORB_SLAM3::two_view_reconstruction(calibration, 1, 0), std::invalid_argument);
-    REQUIRE_THROWS_AS(ORB_SLAM3::two_view_reconstruction(Eigen::Matrix3f::Zero()), std::invalid_argument);
+    REQUIRE_THROWS_AS(zenslam::two_view_reconstruction(calibration, 0), std::invalid_argument);
+    REQUIRE_THROWS_AS(zenslam::two_view_reconstruction(calibration, 1, 0), std::invalid_argument);
+    REQUIRE_THROWS_AS(zenslam::two_view_reconstruction(Eigen::Matrix3f::Zero()), std::invalid_argument);
 }

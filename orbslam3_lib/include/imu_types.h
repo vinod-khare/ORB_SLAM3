@@ -28,7 +28,7 @@
 #include <sophus/se3.hpp>
 #include <spdlog/spdlog.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 namespace imu
@@ -200,4 +200,4 @@ Eigen::Matrix3f normalize_rotation(const Eigen::Matrix3f &rotation);
 
 } // namespace imu
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

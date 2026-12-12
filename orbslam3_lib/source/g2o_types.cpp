@@ -20,7 +20,7 @@
 
 #include "converter.h"
 #include "imu_types.h"
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 imu_cam_pose::imu_cam_pose(key_frame *pKF, camera_view cameras) : cameras(cameras), its(0)
@@ -857,4 +857,4 @@ Eigen::Matrix3d skew(const Eigen::Vector3d &w)
     return W;
 }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

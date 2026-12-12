@@ -23,7 +23,7 @@
 
 #include <spdlog/spdlog.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 long unsigned int map::next_id = 0;
@@ -329,4 +329,4 @@ void map::set_last_map_change(int currentChangeId)
     notified_map_change_index = currentChangeId;
 }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

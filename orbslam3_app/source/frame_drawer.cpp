@@ -27,7 +27,7 @@
 
 #include <opencv2/features2d.hpp>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 frame_drawer::frame_drawer(atlas &atlas) : _both(false), _atlas(atlas)
@@ -370,4 +370,4 @@ bool frame_drawer::update(tracking &tracker)
     return true;
 }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

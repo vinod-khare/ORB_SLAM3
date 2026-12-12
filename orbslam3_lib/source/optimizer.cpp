@@ -38,7 +38,7 @@
 #include <spdlog/spdlog.h>
 #include <unsupported/Eigen/MatrixFunctions>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 template <typename BlockSolverType> BlockSolverType *MakeBlockSolver(typename BlockSolverType::LinearSolverType *linearSolver)
 {
@@ -84,10 +84,10 @@ void optimizer::bundle_adjustment(
 
     const int nExpectedSize = vpKFs.size() * vpMP.size();
 
-    vector<ORB_SLAM3::edge_se3_project_xyz *> vpEdgesMono;
+    vector<zenslam::edge_se3_project_xyz *> vpEdgesMono;
     vpEdgesMono.reserve(nExpectedSize);
 
-    vector<ORB_SLAM3::edge_se3_project_xyz_to_body *> vpEdgesBody;
+    vector<zenslam::edge_se3_project_xyz_to_body *> vpEdgesBody;
     vpEdgesBody.reserve(nExpectedSize);
 
     vector<key_frame *> vpEdgeKFMono;
@@ -176,7 +176,7 @@ void optimizer::bundle_adjustment(
                 Eigen::Matrix<double, 2, 1> obs;
                 obs << kpUn.pt_undistorted.x, kpUn.pt_undistorted.y;
 
-                auto e = new ORB_SLAM3::edge_se3_project_xyz(*cameras[0]);
+                auto e = new zenslam::edge_se3_project_xyz(*cameras[0]);
 
                 e->setVertex(0, dynamic_cast<g2o::OptimizableGraph::Vertex *>(optimizer.vertex(id)));
                 e->setVertex(1, dynamic_cast<g2o::OptimizableGraph::Vertex *>(optimizer.vertex(pKF->id)));
@@ -246,7 +246,7 @@ void optimizer::bundle_adjustment(
                     cv::KeyPoint                kp = pKF->right_keypoints[rightIndex];
                     obs << kp.pt.x, kp.pt.y;
 
-                    auto e = new ORB_SLAM3::edge_se3_project_xyz_to_body(*cameras[1]);
+                    auto e = new zenslam::edge_se3_project_xyz_to_body(*cameras[1]);
 
                     e->setVertex(0, dynamic_cast<g2o::OptimizableGraph::Vertex *>(optimizer.vertex(id)));
                     e->setVertex(1, dynamic_cast<g2o::OptimizableGraph::Vertex *>(optimizer.vertex(pKF->id)));
@@ -894,8 +894,8 @@ int optimizer::pose_optimization(frame *pFrame, const camera_vector &cameras)
     // Set map_point vertices
     const auto N = pFrame->feature_count;
 
-    vector<ORB_SLAM3::edge_se3_project_xyz_only_pose *>         vpEdgesMono;
-    vector<ORB_SLAM3::edge_se3_project_xyz_only_pose_to_body *> vpEdgesMono_FHR;
+    vector<zenslam::edge_se3_project_xyz_only_pose *>         vpEdgesMono;
+    vector<zenslam::edge_se3_project_xyz_only_pose_to_body *> vpEdgesMono_FHR;
     vector<size_t>                                              vnIndexEdgeMono, vnIndexEdgeRight;
     vpEdgesMono.reserve(N);
     vpEdgesMono_FHR.reserve(N);
@@ -931,7 +931,7 @@ int optimizer::pose_optimization(frame *pFrame, const camera_vector &cameras)
                         const auto                 &kpUn = pFrame->keypoints[i];
                         obs << kpUn.pt_undistorted.x, kpUn.pt_undistorted.y;
 
-                        auto e = new ORB_SLAM3::edge_se3_project_xyz_only_pose(*cameras[0]);
+                        auto e = new zenslam::edge_se3_project_xyz_only_pose(*cameras[0]);
 
                         e->setVertex(0, dynamic_cast<g2o::OptimizableGraph::Vertex *>(optimizer.vertex(0)));
                         e->setMeasurement(obs);
@@ -999,7 +999,7 @@ int optimizer::pose_optimization(frame *pFrame, const camera_vector &cameras)
                         Eigen::Matrix<double, 2, 1> obs;
                         obs << kpUn.pt.x, kpUn.pt.y;
 
-                        auto e = new ORB_SLAM3::edge_se3_project_xyz_only_pose(*cameras[0]);
+                        auto e = new zenslam::edge_se3_project_xyz_only_pose(*cameras[0]);
 
                         e->setVertex(0, dynamic_cast<g2o::OptimizableGraph::Vertex *>(optimizer.vertex(0)));
                         e->setMeasurement(obs);
@@ -1025,7 +1025,7 @@ int optimizer::pose_optimization(frame *pFrame, const camera_vector &cameras)
 
                         pFrame->outliers[i] = false;
 
-                        auto e = new ORB_SLAM3::edge_se3_project_xyz_only_pose_to_body(*cameras[1]);
+                        auto e = new zenslam::edge_se3_project_xyz_only_pose_to_body(*cameras[1]);
 
                         e->setVertex(0, dynamic_cast<g2o::OptimizableGraph::Vertex *>(optimizer.vertex(0)));
                         e->setMeasurement(obs);
@@ -1333,10 +1333,10 @@ void optimizer::local_bundle_adjustment(camera_view cameras, key_frame *pKF, boo
     // Set map_point vertices
     const int nExpectedSize = (lLocalKeyFrames.size() + lFixedCameras.size()) * lLocalMapPoints.size();
 
-    vector<ORB_SLAM3::edge_se3_project_xyz *> vpEdgesMono;
+    vector<zenslam::edge_se3_project_xyz *> vpEdgesMono;
     vpEdgesMono.reserve(nExpectedSize);
 
-    vector<ORB_SLAM3::edge_se3_project_xyz_to_body *> vpEdgesBody;
+    vector<zenslam::edge_se3_project_xyz_to_body *> vpEdgesBody;
     vpEdgesBody.reserve(nExpectedSize);
 
     vector<key_frame *> vpEdgeKFMono;
@@ -1396,7 +1396,7 @@ void optimizer::local_bundle_adjustment(camera_view cameras, key_frame *pKF, boo
                     Eigen::Matrix<double, 2, 1> obs;
                     obs << kpUn.pt_undistorted.x, kpUn.pt_undistorted.y;
 
-                    auto e = new ORB_SLAM3::edge_se3_project_xyz(*cameras[0]);
+                    auto e = new zenslam::edge_se3_project_xyz(*cameras[0]);
 
                     e->setVertex(0, dynamic_cast<g2o::OptimizableGraph::Vertex *>(optimizer.vertex(id)));
                     e->setVertex(1, dynamic_cast<g2o::OptimizableGraph::Vertex *>(optimizer.vertex(pKFi->id)));
@@ -1461,7 +1461,7 @@ void optimizer::local_bundle_adjustment(camera_view cameras, key_frame *pKF, boo
                         cv::KeyPoint                kp = pKFi->right_keypoints[rightIndex];
                         obs << kp.pt.x, kp.pt.y;
 
-                        auto e = new ORB_SLAM3::edge_se3_project_xyz_to_body(*cameras[1]);
+                        auto e = new zenslam::edge_se3_project_xyz_to_body(*cameras[1]);
 
                         e->setVertex(0, dynamic_cast<g2o::OptimizableGraph::Vertex *>(optimizer.vertex(id)));
                         e->setVertex(1, dynamic_cast<g2o::OptimizableGraph::Vertex *>(optimizer.vertex(pKFi->id)));
@@ -2279,7 +2279,7 @@ int optimizer::optimize_sim3(camera_view                  cameras,
     const auto t2w = pKF2->get_translation();
 
     // Set Sim3 vertex
-    auto vSim3 = new ORB_SLAM3::vertex_sim3_expmap(cameras);
+    auto vSim3 = new zenslam::vertex_sim3_expmap(cameras);
     vSim3->_fix_scale                    = bFixScale;
     vSim3->setEstimate(g2oS12);
     vSim3->setId(0);
@@ -2289,8 +2289,8 @@ int optimizer::optimize_sim3(camera_view                  cameras,
     // Set map_point vertices
     const int                                          N            = vpMatches1.size();
     const auto vpMapPoints1 = pKF1->get_map_point_matches();
-    vector<ORB_SLAM3::edge_sim3_project_xyz *>         vpEdges12;
-    vector<ORB_SLAM3::edge_inverse_sim3_project_xyz *> vpEdges21;
+    vector<zenslam::edge_sim3_project_xyz *>         vpEdges12;
+    vector<zenslam::edge_inverse_sim3_project_xyz *> vpEdges21;
     vector<size_t>                                     vnIndexEdge;
     vector<bool>                                       vbIsInKF2;
 
@@ -2392,7 +2392,7 @@ int optimizer::optimize_sim3(camera_view                  cameras,
         const auto                 &kpUn1 = pKF1->keypoints[i];
         obs1 << kpUn1.pt_undistorted.x, kpUn1.pt_undistorted.y;
 
-        auto e12 = new ORB_SLAM3::edge_sim3_project_xyz();
+        auto e12 = new zenslam::edge_sim3_project_xyz();
 
         e12->setVertex(0, dynamic_cast<g2o::OptimizableGraph::Vertex *>(optimizer.vertex(id2)));
         e12->setVertex(1, dynamic_cast<g2o::OptimizableGraph::Vertex *>(optimizer.vertex(0)));
@@ -2429,7 +2429,7 @@ int optimizer::optimize_sim3(camera_view                  cameras,
             nOutKF2++;
         }
 
-        auto e21 = new ORB_SLAM3::edge_inverse_sim3_project_xyz();
+        auto e21 = new zenslam::edge_inverse_sim3_project_xyz();
 
         e21->setVertex(0, dynamic_cast<g2o::OptimizableGraph::Vertex *>(optimizer.vertex(id1)));
         e21->setVertex(1, dynamic_cast<g2o::OptimizableGraph::Vertex *>(optimizer.vertex(0)));
@@ -2471,8 +2471,8 @@ int optimizer::optimize_sim3(camera_view                  cameras,
             vpMatches1[idx] = static_cast<map_point *>(NULL);
             optimizer.removeEdge(e12);
             optimizer.removeEdge(e21);
-            vpEdges12[i] = static_cast<ORB_SLAM3::edge_sim3_project_xyz *>(NULL);
-            vpEdges21[i] = static_cast<ORB_SLAM3::edge_inverse_sim3_project_xyz *>(NULL);
+            vpEdges12[i] = static_cast<zenslam::edge_sim3_project_xyz *>(NULL);
+            vpEdges21[i] = static_cast<zenslam::edge_inverse_sim3_project_xyz *>(NULL);
             nBad++;
 
             if (!vbIsInKF2[i])
@@ -3843,7 +3843,7 @@ void optimizer::local_bundle_adjustment(camera_view cameras, key_frame *pMainKF,
 
     const int nExpectedSize = (vpAdjustKF.size() + vpFixedKF.size()) * vpMPs.size();
 
-    vector<ORB_SLAM3::edge_se3_project_xyz *> vpEdgesMono;
+    vector<zenslam::edge_se3_project_xyz *> vpEdgesMono;
     vpEdgesMono.reserve(nExpectedSize);
 
     vector<key_frame *> vpEdgeKFMono;
@@ -3904,7 +3904,7 @@ void optimizer::local_bundle_adjustment(camera_view cameras, key_frame *pMainKF,
                 Eigen::Matrix<double, 2, 1> obs;
                 obs << kpUn.pt_undistorted.x, kpUn.pt_undistorted.y;
 
-                auto e = new ORB_SLAM3::edge_se3_project_xyz(*cameras[0]);
+                auto e = new zenslam::edge_se3_project_xyz(*cameras[0]);
 
                 e->setVertex(0, dynamic_cast<g2o::OptimizableGraph::Vertex *>(optimizer.vertex(id)));
                 e->setVertex(1, dynamic_cast<g2o::OptimizableGraph::Vertex *>(optimizer.vertex(pKF->id)));
@@ -5942,4 +5942,4 @@ void optimizer::optimize_essential_graph_4dof(camera_view                       
     pMap->increase_change_index();
 }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

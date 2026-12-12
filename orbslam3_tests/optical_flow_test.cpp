@@ -15,7 +15,7 @@
 
 TEST_CASE("Default and copied frames own a valid IMU integration lock")
 {
-    ORB_SLAM3::frame frame;
+    zenslam::frame frame;
     REQUIRE_FALSE(frame.imu_is_preintegrated());
 
     frame.set_integrated();
@@ -27,12 +27,12 @@ TEST_CASE("Default and copied frames own a valid IMU integration lock")
 
 TEST_CASE("Frame construction initializes state without extraction")
 {
-    ORB_SLAM3::frame previous(1.0, nullptr, 40);
+    zenslam::frame previous(1.0, nullptr, 40);
     previous.set_velocity(Eigen::Vector3f(1, 2, 3));
-    const auto         next_id = ORB_SLAM3::frame::next_id;
-    ORB_SLAM3::frame   current(1.05, nullptr, 40, &previous);
+    const auto         next_id = zenslam::frame::next_id;
+    zenslam::frame   current(1.05, nullptr, 40, &previous);
     REQUIRE(current.id == next_id);
-    REQUIRE(ORB_SLAM3::frame::next_id == next_id + 1);
+    REQUIRE(zenslam::frame::next_id == next_id + 1);
     REQUIRE(current.timestamp == 1.05);
     REQUIRE(current.feature_count == 0);
     REQUIRE(current.keypoints.empty());
@@ -48,17 +48,17 @@ TEST_CASE("Frame construction initializes state without extraction")
 
 TEST_CASE("Frame feature data survives extractor reuse and destruction")
 {
-    const auto descriptor_type = GENERATE(ORB_SLAM3::keypoint_descriptor_type::orb, ORB_SLAM3::keypoint_descriptor_type::brisk, ORB_SLAM3::keypoint_descriptor_type::sift);
+    const auto descriptor_type = GENERATE(zenslam::keypoint_descriptor_type::orb, zenslam::keypoint_descriptor_type::brisk, zenslam::keypoint_descriptor_type::sift);
     cv::Mat    image(256, 256, CV_8UC1);
     cv::RNG    random(17);
     random.fill(image, cv::RNG::UNIFORM, 0, 256);
-    ORB_SLAM3::camera_vector cameras;
-    cameras.push_back(std::make_unique<ORB_SLAM3::pinhole>(std::vector<float>{200, 200, 128, 128}));
-    ORB_SLAM3::frame frame(1.0, nullptr, 40);
+    zenslam::camera_vector cameras;
+    cameras.push_back(std::make_unique<zenslam::pinhole>(std::vector<float>{200, 200, 128, 128}));
+    zenslam::frame frame(1.0, nullptr, 40);
     cv::Mat descriptors;
     {
-        ORB_SLAM3::keypoint_extractor extractor(400, 1.2f, 4, 20, 7, ORB_SLAM3::keypoint_detector_type::fast, descriptor_type);
-        ORB_SLAM3::tracking::extract_features(frame, extractor, image, cameras);
+        zenslam::keypoint_extractor extractor(400, 1.2f, 4, 20, 7, zenslam::keypoint_detector_type::fast, descriptor_type);
+        zenslam::tracking::extract_features(frame, extractor, image, cameras);
         REQUIRE(frame.feature_count > 0);
         REQUIRE(frame.scale_levels == extractor.get_levels());
         REQUIRE(frame.scale_factor == extractor.get_scale_factor());
@@ -67,8 +67,8 @@ TEST_CASE("Frame feature data survives extractor reuse and destruction")
         REQUIRE(frame.level_sigma_squared == extractor.get_scale_sigma_squares());
         REQUIRE(frame.inverse_level_sigma_squared == extractor.get_inverse_scale_sigma_squares());
         descriptors = descriptor_matrix(frame.keypoints).clone();
-        ORB_SLAM3::frame other(2.0, nullptr, 40);
-        ORB_SLAM3::tracking::extract_features(other, extractor, cv::Mat::zeros(image.size(), image.type()), cameras);
+        zenslam::frame other(2.0, nullptr, 40);
+        zenslam::tracking::extract_features(other, extractor, cv::Mat::zeros(image.size(), image.type()), cameras);
         REQUIRE(other.feature_count == 0);
     }
     REQUIRE(cv::norm(descriptor_matrix(frame.keypoints), descriptors, cv::NORM_INF) == 0);
@@ -88,8 +88,8 @@ TEST_CASE("Optical flow reuses frame pyramids and matches raw image tracking")
     const auto transform = cv::Mat(cv::Matx23d(1, 0, 2, 0, 1, 1));
     cv::warpAffine(previous_image, current_image, transform, previous_image.size());
 
-    ORB_SLAM3::frame previous_frame;
-    ORB_SLAM3::frame current_frame;
+    zenslam::frame previous_frame;
+    zenslam::frame current_frame;
     const auto      &previous_pyramid = previous_frame.get_optical_flow_pyramid(previous_image);
     const auto      &current_pyramid  = current_frame.get_optical_flow_pyramid(current_image);
 
@@ -154,20 +154,20 @@ TEST_CASE("Flow frames defer extraction and refresh current-image features witho
 
     random.fill(image, cv::RNG::UNIFORM, 0, 256);
 
-    ORB_SLAM3::keypoint_extractor left_extractor(400, 1.2f, 4, 20, 7);
-    ORB_SLAM3::keypoint_extractor right_extractor(400, 1.2f, 4, 20, 7);
-    ORB_SLAM3::camera_vector      cameras;
+    zenslam::keypoint_extractor left_extractor(400, 1.2f, 4, 20, 7);
+    zenslam::keypoint_extractor right_extractor(400, 1.2f, 4, 20, 7);
+    zenslam::camera_vector      cameras;
     for (auto camera_index = 0; camera_index < (stereo ? 2 : 1); ++camera_index)
     {
         if (camera_kind == 2)
         {
-            auto camera          = std::make_unique<ORB_SLAM3::kannala_brandt8>(std::vector<float>{200, 200, 128, 128, 0, 0, 0, 0});
+            auto camera          = std::make_unique<zenslam::kannala_brandt8>(std::vector<float>{200, 200, 128, 128, 0, 0, 0, 0});
             camera->lapping_area = {0, 256};
             cameras.push_back(std::move(camera));
         }
         else
         {
-            cameras.push_back(std::make_unique<ORB_SLAM3::pinhole>(std::vector<float>{200, 200, 128, 128}));
+            cameras.push_back(std::make_unique<zenslam::pinhole>(std::vector<float>{200, 200, 128, 128}));
         }
     }
 
@@ -182,8 +182,8 @@ TEST_CASE("Flow frames defer extraction and refresh current-image features witho
     cameras[0]->set_distortion_coefficients(distortion);
     cameras[0]->set_baseline(0.1f);
     cameras[0]->set_left_to_right_pose(relative_pose);
-    ORB_SLAM3::frame previous(1.0, nullptr, 40);
-    ORB_SLAM3::tracking::extract_features(previous, left_extractor, image, cameras, stereo ? image : cv::Mat(), stereo ? &right_extractor : nullptr);
+    zenslam::frame previous(1.0, nullptr, 40);
+    zenslam::tracking::extract_features(previous, left_extractor, image, cameras, stereo ? image : cv::Mat(), stereo ? &right_extractor : nullptr);
     previous.last_key_frame = nullptr;
     previous.dataset        = 0;
     REQUIRE(previous.feature_count > 0);
@@ -198,10 +198,10 @@ TEST_CASE("Flow frames defer extraction and refresh current-image features witho
     previous.get_optical_flow_pyramid(image);
     previous.get_optical_flow_pyramid(image, true);
     previous.flow_candidates = 200;
-    const auto       next_id = ORB_SLAM3::frame::next_id;
-    ORB_SLAM3::frame current(previous, 1.05, *cameras[0]);
+    const auto       next_id = zenslam::frame::next_id;
+    zenslam::frame current(previous, 1.05, *cameras[0]);
     REQUIRE(current.id == next_id);
-    REQUIRE(ORB_SLAM3::frame::next_id == next_id + 1);
+    REQUIRE(zenslam::frame::next_id == next_id + 1);
     REQUIRE(current.flow_only);
     REQUIRE(current.feature_count == 0);
     REQUIRE(current.keypoints.empty());
@@ -213,10 +213,10 @@ TEST_CASE("Flow frames defer extraction and refresh current-image features witho
     REQUIRE_FALSE(current.has_pose());
     REQUIRE_FALSE(current.imu_is_preintegrated());
 
-    ORB_SLAM3::map_point point;
+    zenslam::map_point point;
     cv::KeyPoint         tracked(73.25f, 81.75f, 31.0f);
     const cv::KeyPoint   native_tracked(tracked.pt, 7.f, -1.f);
-    ORB_SLAM3::keypoint  tracked_feature(native_tracked, 42.f);
+    zenslam::keypoint  tracked_feature(native_tracked, 42.f);
     tracked_feature.pt_undistorted = cv::Point2f(-10, -20);
     tracked_feature.descriptor     = cv::Mat::ones(1, 32, CV_8U);
     current.set_tracked_features(*cameras[0], {tracked_feature}, {&point});
@@ -246,19 +246,19 @@ TEST_CASE("Flow frames defer extraction and refresh current-image features witho
     const auto pose = Sophus::SE3f(Eigen::Matrix3f::Identity(), Eigen::Vector3f(1, 2, 3));
     current.set_pose(pose);
     current.set_velocity(Eigen::Vector3f(4, 5, 6));
-    ORB_SLAM3::imu::preintegrated frame_integration;
-    ORB_SLAM3::imu::preintegrated keyframe_integration;
+    zenslam::imu::preintegrated frame_integration;
+    zenslam::imu::preintegrated keyframe_integration;
     current.frame_imu_preintegrated = &frame_integration;
     current.imu_preintegrated       = &keyframe_integration;
     current.set_integrated();
     current.get_optical_flow_pyramid(image);
     const auto *pyramid_data = current.optical_flow_pyramid.front().data;
-    ORB_SLAM3::tracking::extract_features(current, left_extractor, image, cameras, stereo ? image : cv::Mat(), stereo ? &right_extractor : nullptr);
+    zenslam::tracking::extract_features(current, left_extractor, image, cameras, stereo ? image : cv::Mat(), stereo ? &right_extractor : nullptr);
     REQUIRE_FALSE(current.flow_only);
     REQUIRE(current.flow_candidates == 100);
     REQUIRE(current.flow_tracks == 1);
     REQUIRE(current.id == next_id);
-    REQUIRE(ORB_SLAM3::frame::next_id == next_id + 1);
+    REQUIRE(zenslam::frame::next_id == next_id + 1);
     REQUIRE(current.timestamp == 1.05);
     REQUIRE(current.previous_frame == &previous);
     REQUIRE(current.imu_is_preintegrated());
@@ -297,11 +297,11 @@ TEST_CASE("Flow frames defer extraction and refresh current-image features witho
     REQUIRE(current.bow_vector.empty());
     REQUIRE(current.feature_vector.empty());
     const auto first_grid = current.get_features_in_area(128, 128, 256);
-    ORB_SLAM3::tracking::extract_features(current, left_extractor, image, cameras, stereo ? image : cv::Mat(), stereo ? &right_extractor : nullptr);
+    zenslam::tracking::extract_features(current, left_extractor, image, cameras, stereo ? image : cv::Mat(), stereo ? &right_extractor : nullptr);
     REQUIRE(current.get_features_in_area(128, 128, 256) == first_grid);
 
     const cv::Mat blank = cv::Mat::zeros(image.size(), image.type());
-    ORB_SLAM3::tracking::extract_features(current, left_extractor, blank, cameras, stereo ? blank : cv::Mat(), stereo ? &right_extractor : nullptr);
+    zenslam::tracking::extract_features(current, left_extractor, blank, cameras, stereo ? blank : cv::Mat(), stereo ? &right_extractor : nullptr);
     REQUIRE(current.feature_count == 0);
     REQUIRE(current.keypoints.empty());
     REQUIRE(current.right_keypoints.empty());
@@ -338,34 +338,34 @@ TEST_CASE("Stereo refresh restores dense observations and measured depth after f
     cv::Mat       right;
     const auto shift = cv::Mat(cv::Matx23d(1, 0, -4, 0, 1, 0));
     cv::warpAffine(left, right, shift, left.size());
-    ORB_SLAM3::keypoint_extractor left_extractor(400, 1.2f, 4, 20, 7);
-    ORB_SLAM3::keypoint_extractor right_extractor(400, 1.2f, 4, 20, 7);
-    ORB_SLAM3::camera_vector      cameras;
+    zenslam::keypoint_extractor left_extractor(400, 1.2f, 4, 20, 7);
+    zenslam::keypoint_extractor right_extractor(400, 1.2f, 4, 20, 7);
+    zenslam::camera_vector      cameras;
     for (auto camera_index = 0; camera_index < 2; ++camera_index)
     {
         if (fisheye)
         {
-            auto camera          = std::make_unique<ORB_SLAM3::kannala_brandt8>(std::vector<float>{200, 200, 128, 128, 0, 0, 0, 0});
+            auto camera          = std::make_unique<zenslam::kannala_brandt8>(std::vector<float>{200, 200, 128, 128, 0, 0, 0, 0});
             camera->lapping_area = {0, 256};
             cameras.push_back(std::move(camera));
         }
         else
         {
-            cameras.push_back(std::make_unique<ORB_SLAM3::pinhole>(std::vector<float>{200, 200, 128, 128}));
+            cameras.push_back(std::make_unique<zenslam::pinhole>(std::vector<float>{200, 200, 128, 128}));
         }
     }
     const Sophus::SE3f relative_pose(Eigen::Matrix3f::Identity(), Eigen::Vector3f(0.1f, 0, 0));
     cameras[0]->set_baseline(0.1f);
     cameras[0]->set_left_to_right_pose(relative_pose);
-    ORB_SLAM3::frame previous(1.0, nullptr, 40);
-    ORB_SLAM3::tracking::extract_features(previous, left_extractor, left, cameras, right, &right_extractor);
+    zenslam::frame previous(1.0, nullptr, 40);
+    zenslam::tracking::extract_features(previous, left_extractor, left, cameras, right, &right_extractor);
     previous.last_key_frame = nullptr;
     previous.dataset        = 0;
-    ORB_SLAM3::frame current(previous, 1.05, *cameras[0]);
+    zenslam::frame current(previous, 1.05, *cameras[0]);
     REQUIRE(current.flow_only);
     REQUIRE(current.right_keypoints.empty());
     cv::setNumThreads(4);
-    ORB_SLAM3::tracking::extract_features(current, left_extractor, left, cameras, right, &right_extractor);
+    zenslam::tracking::extract_features(current, left_extractor, left, cameras, right, &right_extractor);
     REQUIRE_FALSE(current.flow_only);
     REQUIRE(current.keypoints.size() == previous.keypoints.size());
     REQUIRE(current.right_keypoints.size() == previous.right_keypoints.size());
@@ -393,23 +393,23 @@ TEST_CASE("RGB-D frames undistort tracked features using the primary camera")
     cv::Mat image(256, 256, CV_8UC1);
     cv::RNG random(17);
     random.fill(image, cv::RNG::UNIFORM, 0, 256);
-    ORB_SLAM3::keypoint_extractor extractor(400, 1.2f, 4, 20, 7);
+    zenslam::keypoint_extractor extractor(400, 1.2f, 4, 20, 7);
     auto calibration = cv::Mat(cv::Matx33f(200, 0, 128, 0, 200, 128, 0, 0, 1));
     auto distortion  = cv::Mat(cv::Vec4f(-0.1f, 0, 0, 0));
     const cv::Mat                 depth(image.size(), CV_32F, cv::Scalar(2));
-    ORB_SLAM3::frame              frame(1.0, nullptr, 40);
-    ORB_SLAM3::camera_vector cameras;
-    cameras.push_back(std::make_unique<ORB_SLAM3::pinhole>(std::vector<float>{200, 200, 128, 128}));
+    zenslam::frame              frame(1.0, nullptr, 40);
+    zenslam::camera_vector cameras;
+    cameras.push_back(std::make_unique<zenslam::pinhole>(std::vector<float>{200, 200, 128, 128}));
     cameras[0]->set_distortion_coefficients(distortion);
     cameras[0]->set_baseline(0.1f);
-    ORB_SLAM3::tracking::extract_features(frame, extractor, image, cameras);
+    zenslam::tracking::extract_features(frame, extractor, image, cameras);
     frame.compute_stereo_from_rgbd(depth, *cameras[0]);
     REQUIRE(frame.feature_count > 0);
     REQUIRE_FALSE(frame.is_fisheye_stereo);
     REQUIRE(std::all_of(frame.depths.begin(), frame.depths.end(), [](float value) { return value == 2.0f; }));
     REQUIRE(std::all_of(frame.right_coordinates.begin(), frame.right_coordinates.end(), [](float value) { return value >= 0; }));
 
-    ORB_SLAM3::map_point point;
+    zenslam::map_point point;
     const cv::KeyPoint   tracked(73.25f, 81.75f, 31.0f);
     frame.set_tracked_features(*cameras[0], {tracked}, {&point});
     std::vector<cv::Point2f> expected;
@@ -420,15 +420,15 @@ TEST_CASE("RGB-D frames undistort tracked features using the primary camera")
 
 TEST_CASE("Flow quality requires geometric inliers and spatial coverage")
 {
-    ORB_SLAM3::frame frame;
-    ORB_SLAM3::pinhole               camera(std::vector<float>{200, 200, 128, 128});
-    ORB_SLAM3::map_point             point;
-    std::vector<ORB_SLAM3::keypoint> keys;
+    zenslam::frame frame;
+    zenslam::pinhole               camera(std::vector<float>{200, 200, 128, 128});
+    zenslam::map_point             point;
+    std::vector<zenslam::keypoint> keys;
     for (auto i = 0; i < 100; ++i)
     {
         keys.emplace_back(static_cast<float>(16 + i % 4 * 32), static_cast<float>(16 + i / 4 % 4 * 32), 31.0f);
     }
-    frame.set_tracked_features(camera, keys, std::vector<ORB_SLAM3::map_point *>(100, &point));
+    frame.set_tracked_features(camera, keys, std::vector<zenslam::map_point *>(100, &point));
     REQUIRE(frame.reliable_flow_inliers({128, 128}));
     REQUIRE(frame.flow_inliers == 100);
     REQUIRE(frame.flow_occupied_cells == 16);
@@ -438,18 +438,18 @@ TEST_CASE("Flow quality requires geometric inliers and spatial coverage")
     REQUIRE(frame.reliable_flow_inliers({128, 128})); // exactly 60%
     frame.outliers[40] = true;
     REQUIRE_FALSE(frame.reliable_flow_inliers({128, 128}));
-    frame.set_tracked_features(camera, std::vector<ORB_SLAM3::keypoint>(100, ORB_SLAM3::keypoint(16, 16, 31)), std::vector<ORB_SLAM3::map_point *>(100, &point));
+    frame.set_tracked_features(camera, std::vector<zenslam::keypoint>(100, zenslam::keypoint(16, 16, 31)), std::vector<zenslam::map_point *>(100, &point));
     REQUIRE_FALSE(frame.reliable_flow_inliers({128, 128}));
-    frame.set_tracked_features(camera, std::vector<ORB_SLAM3::keypoint>(keys.begin(), keys.begin() + 49), std::vector<ORB_SLAM3::map_point *>(49, &point));
+    frame.set_tracked_features(camera, std::vector<zenslam::keypoint>(keys.begin(), keys.begin() + 49), std::vector<zenslam::map_point *>(49, &point));
     REQUIRE_FALSE(frame.reliable_flow_inliers({128, 128}));
-    frame.set_tracked_features(camera, std::vector<ORB_SLAM3::keypoint>(keys.begin(), keys.begin() + 50), std::vector<ORB_SLAM3::map_point *>(50, &point));
+    frame.set_tracked_features(camera, std::vector<zenslam::keypoint>(keys.begin(), keys.begin() + 50), std::vector<zenslam::map_point *>(50, &point));
     REQUIRE(frame.reliable_flow_inliers({128, 128}));
-    std::vector<ORB_SLAM3::keypoint> six_cells;
+    std::vector<zenslam::keypoint> six_cells;
     for (auto i = 0; i < 60; ++i)
     {
         six_cells.emplace_back(static_cast<float>(16 + i % 3 * 32), static_cast<float>(16 + i / 3 % 2 * 32), 31.0f);
     }
-    frame.set_tracked_features(camera, six_cells, std::vector<ORB_SLAM3::map_point *>(60, &point));
+    frame.set_tracked_features(camera, six_cells, std::vector<zenslam::map_point *>(60, &point));
     REQUIRE(frame.reliable_flow_inliers({128, 128}));
     for (auto &key : six_cells)
     {
@@ -458,9 +458,9 @@ TEST_CASE("Flow quality requires geometric inliers and spatial coverage")
             key.pt = cv::Point2f(16, 16);
         }
     }
-    frame.set_tracked_features(camera, six_cells, std::vector<ORB_SLAM3::map_point *>(60, &point));
+    frame.set_tracked_features(camera, six_cells, std::vector<zenslam::map_point *>(60, &point));
     REQUIRE_FALSE(frame.reliable_flow_inliers({128, 128}));
-    frame.set_tracked_features(camera, keys, std::vector<ORB_SLAM3::map_point *>(100, nullptr));
+    frame.set_tracked_features(camera, keys, std::vector<zenslam::map_point *>(100, nullptr));
     REQUIRE_FALSE(frame.reliable_flow_inliers({128, 128}));
     for (auto &key : keys)
     {
@@ -474,22 +474,22 @@ TEST_CASE("Flow quality requires geometric inliers and spatial coverage")
 
 TEST_CASE("Pose optimization uses undistorted keypoint coordinates", "[undistorted_keypoints]")
 {
-    ORB_SLAM3::camera_vector cameras;
-    cameras.push_back(std::make_unique<ORB_SLAM3::pinhole>(std::vector<float>{200, 200, 128, 128}));
+    zenslam::camera_vector cameras;
+    cameras.push_back(std::make_unique<zenslam::pinhole>(std::vector<float>{200, 200, 128, 128}));
     cv::Mat image(256, 256, CV_8UC1);
     cv::RNG random(27);
     random.fill(image, cv::RNG::UNIFORM, 0, 256);
-    ORB_SLAM3::keypoint_extractor extractor(400, 1.2f, 4, 20, 7);
-    ORB_SLAM3::frame              frame(1.0, nullptr, 40);
-    ORB_SLAM3::tracking::extract_features(frame, extractor, image, cameras);
+    zenslam::keypoint_extractor extractor(400, 1.2f, 4, 20, 7);
+    zenslam::frame              frame(1.0, nullptr, 40);
+    zenslam::tracking::extract_features(frame, extractor, image, cameras);
 
-    std::vector<std::unique_ptr<ORB_SLAM3::map_point>> points;
-    std::vector<ORB_SLAM3::keypoint>                   keys;
-    std::vector<ORB_SLAM3::map_point *>                observations;
+    std::vector<std::unique_ptr<zenslam::map_point>> points;
+    std::vector<zenslam::keypoint>                   keys;
+    std::vector<zenslam::map_point *>                observations;
     for (auto index = 0; index < 100; ++index)
     {
         const Eigen::Vector3f position((index % 10 - 4.5f) * 0.3f, (index / 10 - 4.5f) * 0.3f, 3.0f + index % 3 * 0.2f);
-        auto                  point = std::make_unique<ORB_SLAM3::map_point>();
+        auto                  point = std::make_unique<zenslam::map_point>();
         point->set_world_position(position);
         const auto projection = cameras[0]->project(position);
         keys.emplace_back(projection.x(), projection.y(), 7.f);
@@ -502,7 +502,7 @@ TEST_CASE("Pose optimization uses undistorted keypoint coordinates", "[undistort
         frame.keypoints[index].pt += cv::Point2f(index % 2 == 0 ? 20.f : -20.f, index % 3 == 0 ? 15.f : -15.f);
     }
     frame.set_pose(Sophus::SE3f(Eigen::Matrix3f::Identity(), Eigen::Vector3f(0.02f, -0.01f, 0.03f)));
-    REQUIRE(ORB_SLAM3::optimizer::pose_optimization(&frame, cameras) == frame.feature_count);
+    REQUIRE(zenslam::optimizer::pose_optimization(&frame, cameras) == frame.feature_count);
     REQUIRE(frame.get_pose().translation().norm() < 0.001f);
     REQUIRE(frame.get_pose().so3().log().norm() < 0.001f);
 }
@@ -510,32 +510,32 @@ TEST_CASE("Pose optimization uses undistorted keypoint coordinates", "[undistort
 TEST_CASE("Fisheye flow preserves both camera observations for pose optimization")
 {
     const auto right_only = GENERATE(false, true);
-    ORB_SLAM3::camera_vector cameras;
+    zenslam::camera_vector cameras;
     for (auto view = 0; view < 2; ++view)
     {
-        auto camera          = std::make_unique<ORB_SLAM3::kannala_brandt8>(std::vector<float>{200, 200, 128, 128, 0, 0, 0, 0});
+        auto camera          = std::make_unique<zenslam::kannala_brandt8>(std::vector<float>{200, 200, 128, 128, 0, 0, 0, 0});
         camera->lapping_area = {0, 256};
         cameras.push_back(std::move(camera));
     }
     cv::Mat image(256, 256, CV_8UC1);
     cv::RNG random(27);
     random.fill(image, cv::RNG::UNIFORM, 0, 256);
-    ORB_SLAM3::keypoint_extractor left_extractor(400, 1.2f, 4, 20, 7);
-    ORB_SLAM3::keypoint_extractor right_extractor(400, 1.2f, 4, 20, 7);
+    zenslam::keypoint_extractor left_extractor(400, 1.2f, 4, 20, 7);
+    zenslam::keypoint_extractor right_extractor(400, 1.2f, 4, 20, 7);
     const Sophus::SE3f            relative_pose(Eigen::Matrix3f::Identity(), Eigen::Vector3f(0.1f, 0.02f, 0));
     cameras[0]->set_left_to_right_pose(relative_pose);
-    ORB_SLAM3::frame frame(1.0, nullptr, 40);
-    ORB_SLAM3::tracking::extract_features(frame, left_extractor, image, cameras, image, &right_extractor);
+    zenslam::frame frame(1.0, nullptr, 40);
+    zenslam::tracking::extract_features(frame, left_extractor, image, cameras, image, &right_extractor);
 
-    std::vector<std::unique_ptr<ORB_SLAM3::map_point>> points;
-    std::vector<ORB_SLAM3::keypoint>                   left_keys;
-    std::vector<ORB_SLAM3::keypoint>                   right_keys;
-    std::vector<ORB_SLAM3::map_point *>                left_points;
-    std::vector<ORB_SLAM3::map_point *>                right_points;
+    std::vector<std::unique_ptr<zenslam::map_point>> points;
+    std::vector<zenslam::keypoint>                   left_keys;
+    std::vector<zenslam::keypoint>                   right_keys;
+    std::vector<zenslam::map_point *>                left_points;
+    std::vector<zenslam::map_point *>                right_points;
     for (auto index = 0; index < 100; ++index)
     {
         const Eigen::Vector3f position((index % 10 - 4.5f) * 0.3f, (index / 10 - 4.5f) * 0.3f, 3.0f + index % 3 * 0.2f);
-        auto                  point = std::make_unique<ORB_SLAM3::map_point>();
+        auto                  point = std::make_unique<zenslam::map_point>();
         point->set_world_position(position);
         const auto left  = cameras[0]->project(position);
         const auto right = cameras[1]->project(cameras[0]->left_to_right_pose().inverse() * position);
@@ -563,7 +563,7 @@ TEST_CASE("Fisheye flow preserves both camera observations for pose optimization
     REQUIRE(frame.right_keypoints.front().pt_undistorted == frame.right_keypoints.front().pt);
 
     frame.set_pose(Sophus::SE3f(Eigen::Matrix3f::Identity(), Eigen::Vector3f(0.02f, -0.01f, 0.03f)));
-    REQUIRE(ORB_SLAM3::optimizer::pose_optimization(&frame, cameras) == frame.feature_count);
+    REQUIRE(zenslam::optimizer::pose_optimization(&frame, cameras) == frame.feature_count);
     REQUIRE(frame.get_pose().translation().norm() < 0.001f);
     REQUIRE(frame.get_pose().so3().log().norm() < 0.001f);
     REQUIRE(frame.reliable_flow_inliers({256, 256}, 100));

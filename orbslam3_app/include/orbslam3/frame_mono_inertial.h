@@ -10,6 +10,6 @@ namespace orbslam3
 class frame_mono_inertial : public frame_mono
 {
   public:
-    std::vector<ORB_SLAM3::imu::point> imu;
+    std::vector<zenslam::imu::point> imu;
 };
 } // namespace orbslam3

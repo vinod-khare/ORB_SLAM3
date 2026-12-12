@@ -8,7 +8,7 @@
 #include <sstream>
 #include <stdexcept>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 namespace
 {
@@ -457,4 +457,4 @@ dbow2_vocabulary::dbow2_vocabulary(const std::string &filename)
         }
     }
 }
-} // namespace ORB_SLAM3
+} // namespace zenslam

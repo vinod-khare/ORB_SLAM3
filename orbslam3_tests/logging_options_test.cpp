@@ -99,15 +99,15 @@ TEST_CASE("Keypoint CLI overrides use the nested YAML hierarchy", "[settings][fe
 TEST_CASE("Scope timing writes elapsed duration on all exit paths", "[statistics]")
 {
     using clock = std::chrono::steady_clock;
-    static_assert(!std::is_copy_constructible_v<ORB_SLAM3::time_this>);
-    static_assert(!std::is_move_constructible_v<ORB_SLAM3::time_this>);
-    static_assert(!std::is_copy_assignable_v<ORB_SLAM3::time_this>);
-    static_assert(!std::is_move_assignable_v<ORB_SLAM3::time_this>);
+    static_assert(!std::is_copy_constructible_v<zenslam::time_this>);
+    static_assert(!std::is_move_constructible_v<zenslam::time_this>);
+    static_assert(!std::is_copy_assignable_v<zenslam::time_this>);
+    static_assert(!std::is_move_assignable_v<zenslam::time_this>);
 
     clock::duration elapsed{-1};
     const auto      before = clock::now();
     {
-        const ORB_SLAM3::time_this timer(elapsed);
+        const zenslam::time_this timer(elapsed);
         REQUIRE(elapsed == clock::duration{-1});
     }
     const auto after = clock::now();
@@ -117,7 +117,7 @@ TEST_CASE("Scope timing writes elapsed duration on all exit paths", "[statistics
     elapsed                 = clock::duration{-1};
     const auto finish_early = [&elapsed]
     {
-        const ORB_SLAM3::time_this timer(elapsed);
+        const zenslam::time_this timer(elapsed);
         return;
     };
     finish_early();
@@ -126,7 +126,7 @@ TEST_CASE("Scope timing writes elapsed duration on all exit paths", "[statistics
     elapsed         = clock::duration{-1};
     const auto fail = [&elapsed]
     {
-        const ORB_SLAM3::time_this timer(elapsed);
+        const zenslam::time_this timer(elapsed);
         throw std::runtime_error("Timed operation failed");
     };
     REQUIRE_THROWS_AS(fail(), std::runtime_error);
@@ -135,7 +135,7 @@ TEST_CASE("Scope timing writes elapsed duration on all exit paths", "[statistics
 
 TEST_CASE("Processing statistics preserve samples and measure wall-clock throughput", "[statistics]")
 {
-    using statistics = ORB_SLAM3::processing_statistics;
+    using statistics = zenslam::processing_statistics;
     statistics                              measurements;
     constexpr statistics::clock::time_point started{};
     measurements.start(started);
@@ -180,7 +180,7 @@ TEST_CASE("Processing statistics preserve samples and measure wall-clock through
 
 TEST_CASE("Processing statistics safely collect concurrent backend jobs", "[statistics]")
 {
-    using statistics = ORB_SLAM3::processing_statistics;
+    using statistics = zenslam::processing_statistics;
     statistics        measurements;
     std::atomic<bool> consistent{true};
     {
@@ -223,15 +223,15 @@ TEST_CASE("Processing statistics safely collect concurrent backend jobs", "[stat
 
 TEST_CASE("Global bundle adjustment shutdown joins its worker before returning", "[statistics]")
 {
-    struct loop_worker : ORB_SLAM3::loop_closing
+    struct loop_worker : zenslam::loop_closing
     {
-        explicit loop_worker(ORB_SLAM3::processing_statistics &statistics) : loop_closing(statistics, {}, nullptr, nullptr, nullptr, true, false) {}
+        explicit loop_worker(zenslam::processing_statistics &statistics) : loop_closing(statistics, {}, nullptr, nullptr, nullptr, true, false) {}
         void start_job()
         {
             _global_ba_thread = std::jthread(
                 [this](const std::stop_token& stop)
                 {
-                    const ORB_SLAM3::processing_statistics::backend_timer timer(_statistics, ORB_SLAM3::processing_statistics::backend_stage::global_bundle_adjustment);
+                    const zenslam::processing_statistics::backend_timer timer(_statistics, zenslam::processing_statistics::backend_stage::global_bundle_adjustment);
                     std::mutex                                            mutex;
                     std::condition_variable_any                           ready;
                     std::unique_lock                                      lock(mutex);
@@ -241,7 +241,7 @@ TEST_CASE("Global bundle adjustment shutdown joins its worker before returning",
         }
     };
 
-    ORB_SLAM3::processing_statistics measurements;
+    zenslam::processing_statistics measurements;
     const auto explicit_stop = GENERATE(false, true);
     {
         loop_worker worker(measurements);

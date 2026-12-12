@@ -37,7 +37,7 @@
 
 using namespace std;
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 tracking::tracking(
@@ -3281,4 +3281,4 @@ void tracking::release()
 }
 #endif
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

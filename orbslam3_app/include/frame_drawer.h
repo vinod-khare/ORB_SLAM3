@@ -28,7 +28,7 @@
 #include <utility>
 #include <vector>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 class frame;
@@ -76,4 +76,4 @@ class frame_drawer
     std::atomic<bool>                     _update_requested{true};
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

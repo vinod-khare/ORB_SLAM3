@@ -28,7 +28,7 @@
 
 #include <spdlog/spdlog.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 two_view_reconstruction::two_view_reconstruction(const Eigen::Matrix3f &k, float sigma, int iterations) : _sigma{sigma}, _max_iterations{iterations}
 {
@@ -383,4 +383,4 @@ int two_view_reconstruction::check_motion(const Eigen::Matrix3f    &rotation,
     return static_cast<int>(cos_parallaxes.size());
 }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

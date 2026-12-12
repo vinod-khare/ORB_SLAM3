@@ -30,7 +30,7 @@
 
 using namespace std;
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 const int descriptor_matcher::high_distance_threshold    = 100;
@@ -2416,4 +2416,4 @@ float descriptor_matcher::descriptor_distance(const cv::Mat &first, const cv::Ma
     return static_cast<float>(cv::norm(first, second, cv::NORM_L2) / 4.0);
 }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

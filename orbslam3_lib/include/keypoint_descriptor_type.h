@@ -1,6 +1,6 @@
 #pragma once
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 enum class keypoint_descriptor_type
@@ -19,4 +19,4 @@ enum class keypoint_descriptor_type
     surf
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

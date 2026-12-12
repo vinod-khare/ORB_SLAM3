@@ -26,7 +26,7 @@
 #include <Eigen/Core>
 #include <spdlog/spdlog.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 class key_frame;
@@ -96,4 +96,4 @@ class geometric_tools
     }
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

@@ -25,7 +25,7 @@
 #include <mutex>
 #include <set>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 class map_point;
@@ -150,6 +150,6 @@ class map
     std::mutex map_mutex;
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam
 
 #endif // MAP_H

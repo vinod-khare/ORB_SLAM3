@@ -26,7 +26,7 @@
 
 #include <opencv2/calib3d.hpp>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 bool geometric_tools::solve_pnp_ransac(const std::vector<cv::Point3f> &world_points,
@@ -291,4 +291,4 @@ bool geometric_tools::triangulate(
     return true;
 }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

@@ -7,7 +7,7 @@
 
 #include <DBoW2/TemplatedVocabulary.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 class cv_mat_descriptor
 {
@@ -33,4 +33,4 @@ class dbow2_vocabulary : public DBoW2::TemplatedVocabulary<cv::Mat, cv_mat_descr
     int _descriptor_type{};
     int _descriptor_size{};
 };
-} // namespace ORB_SLAM3
+} // namespace zenslam

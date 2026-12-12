@@ -34,7 +34,7 @@
 
 #include <g2o/types/sim3/types_seven_dof_expmap.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 class tracking;
@@ -213,6 +213,6 @@ class loop_closing
 #endif
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam
 
 #endif // LOOP_CLOSING_H

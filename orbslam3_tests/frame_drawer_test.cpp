@@ -15,18 +15,18 @@
 namespace
 {
 
-class frame_drawer_fixture : public ORB_SLAM3::frame_drawer
+class frame_drawer_fixture : public zenslam::frame_drawer
 {
   public:
-    frame_drawer_fixture(ORB_SLAM3::atlas &atlas, const std::vector<cv::KeyPoint> &keys, bool right, int image_type) : frame_drawer(atlas)
+    frame_drawer_fixture(zenslam::atlas &atlas, const std::vector<cv::KeyPoint> &keys, bool right, int image_type) : frame_drawer(atlas)
     {
-        _state             = ORB_SLAM3::tracking::OK;
+        _state             = zenslam::tracking::OK;
         _localization_only = false;
 
-        ORB_SLAM3::frame frame(0.0, nullptr, 40.f);
+        zenslam::frame frame(0.0, nullptr, 40.f);
         frame.color_image       = cv::Mat::zeros(160, 240, image_type);
         frame.color_image_right = frame.color_image.clone();
-        frame.keypoints         = right ? std::vector<ORB_SLAM3::keypoint>(2) : std::vector<ORB_SLAM3::keypoint>{};
+        frame.keypoints         = right ? std::vector<zenslam::keypoint>(2) : std::vector<zenslam::keypoint>{};
         frame.right_keypoints   = {};
         for (const auto &key : keys)
         {
@@ -41,7 +41,7 @@ class frame_drawer_fixture : public ORB_SLAM3::frame_drawer
         frame.map_points[offset]     = &_map_match;
         frame.map_points[offset + 1] = &_odometry_match;
         frame.map_points[offset + 3] = &_map_match;
-        _current_frame               = std::make_shared<ORB_SLAM3::frame>(frame);
+        _current_frame               = std::make_shared<zenslam::frame>(frame);
     }
 
     using frame_drawer::_current_frame;
@@ -49,8 +49,8 @@ class frame_drawer_fixture : public ORB_SLAM3::frame_drawer
     using frame_drawer::_tracked_odometry_count;
 
   private:
-    ORB_SLAM3::map_point _map_match;
-    ORB_SLAM3::map_point _odometry_match;
+    zenslam::map_point _map_match;
+    zenslam::map_point _odometry_match;
 };
 
 } // namespace
@@ -62,7 +62,7 @@ TEST_CASE("Frame drawer renders tracked keypoint sizes and orientations in both 
     const auto image_type  = GENERATE(CV_8UC1, CV_8UC3);
     CAPTURE(right, image_scale, image_type);
 
-    ORB_SLAM3::atlas                atlas(0);
+    zenslam::atlas                atlas(0);
     const std::vector<cv::KeyPoint> keys{
         cv::KeyPoint(40.f, 40.f, 24.f, 0.f), cv::KeyPoint(100.f, 40.f, 32.f, 90.f), cv::KeyPoint(160.f, 40.f, 20.f, 180.f), cv::KeyPoint(40.f, 100.f, 16.f, -1.f)};
     frame_drawer_fixture drawer(atlas, keys, right, image_type);
@@ -90,13 +90,13 @@ TEST_CASE("Frame drawer renders tracked keypoint sizes and orientations in both 
     }
 }
 
-static_assert(std::is_same_v<decltype(&ORB_SLAM3::frame_drawer::update), bool (ORB_SLAM3::frame_drawer::*)(ORB_SLAM3::tracking &)>);
+static_assert(std::is_same_v<decltype(&zenslam::frame_drawer::update), bool (zenslam::frame_drawer::*)(zenslam::tracking &)>);
 
 TEST_CASE("Off-screen map rendering survives pane resizing and navigation", "[.viewer_render]")
 {
-    ORB_SLAM3::atlas                 atlas(0);
-    const ORB_SLAM3::viewer_settings settings{0.05f, 1.f, 1.f, 2.f, 0.08f, 3.f, 0.f, -0.7f, -1.8f, 500.f, 1.f};
-    ORB_SLAM3::map_drawer            drawer(atlas, settings);
+    zenslam::atlas                 atlas(0);
+    const zenslam::viewer_settings settings{0.05f, 1.f, 1.f, 2.f, 0.08f, 3.f, 0.f, -0.7f, -1.8f, 500.f, 1.f};
+    zenslam::map_drawer            drawer(atlas, settings);
     constexpr std::array<bool, 7>    layers{true, true, true, true, false, false, false};
     const auto                       first = drawer.render(640, 480, layers);
     REQUIRE(first.size() == cv::Size(640, 480));
@@ -116,16 +116,16 @@ TEST_CASE("Off-screen map rendering survives pane resizing and navigation", "[.v
 
 TEST_CASE("Map viewer renders sampled RGB for ordinary and reference points", "[.viewer_render][point_color_render]")
 {
-    ORB_SLAM3::atlas atlas(0);
+    zenslam::atlas atlas(0);
     auto            &map = *atlas.get_current_map();
     cv::Mat          input(128, 128, CV_8UC1);
     cv::RNG          random(42);
     random.fill(input, cv::RNG::UNIFORM, 0, 256);
-    ORB_SLAM3::keypoint_extractor extractor(100, 1.2f, 1, 20, 7);
-    ORB_SLAM3::camera_vector      cameras;
-    cameras.push_back(std::make_unique<ORB_SLAM3::pinhole>(std::vector<float>{100, 100, 64, 64}));
-    ORB_SLAM3::frame frame(0.0, nullptr, 40.f);
-    ORB_SLAM3::tracking::extract_features(frame, extractor, input, cameras);
+    zenslam::keypoint_extractor extractor(100, 1.2f, 1, 20, 7);
+    zenslam::camera_vector      cameras;
+    cameras.push_back(std::make_unique<zenslam::pinhole>(std::vector<float>{100, 100, 64, 64}));
+    zenslam::frame frame(0.0, nullptr, 40.f);
+    zenslam::tracking::extract_features(frame, extractor, input, cameras);
     REQUIRE(frame.feature_count >= 2);
     frame.set_pose(Sophus::SE3f{});
     frame.dataset     = 0;
@@ -135,16 +135,16 @@ TEST_CASE("Map viewer renders sampled RGB for ordinary and reference points", "[
         const auto &position                                                      = frame.keypoints[index].pt;
         frame.color_image.at<cv::Vec3b>(cvRound(position.y), cvRound(position.x)) = index == 0 ? cv::Vec3b(0, 0, 255) : cv::Vec3b(255, 0, 0);
     }
-    ORB_SLAM3::key_frame keyframe(frame, &map, nullptr);
-    ORB_SLAM3::map_point red(Eigen::Vector3f(-0.2f, 0.f, 0.f), &keyframe, &map);
-    ORB_SLAM3::map_point blue(Eigen::Vector3f(0.2f, 0.f, 0.f), &keyframe, &map);
+    zenslam::key_frame keyframe(frame, &map, nullptr);
+    zenslam::map_point red(Eigen::Vector3f(-0.2f, 0.f, 0.f), &keyframe, &map);
+    zenslam::map_point blue(Eigen::Vector3f(0.2f, 0.f, 0.f), &keyframe, &map);
     red.add_observation(&keyframe, 0);
     blue.add_observation(&keyframe, 1);
     map.add_map_point(&red);
     map.add_map_point(&blue);
     map.set_reference_map_points({&blue});
-    const ORB_SLAM3::viewer_settings settings{0.05f, 1.f, 1.f, 12.f, 0.08f, 3.f, 0.f, 0.f, -1.8f, 500.f, 1.f};
-    ORB_SLAM3::map_drawer            drawer(atlas, settings);
+    const zenslam::viewer_settings settings{0.05f, 1.f, 1.f, 12.f, 0.08f, 3.f, 0.f, 0.f, -1.8f, 500.f, 1.f};
+    zenslam::map_drawer            drawer(atlas, settings);
     constexpr std::array<bool, 7>    layers{true, false, false, false, false, false, false};
     const auto                       image = drawer.render(640, 480, layers);
     cv::Mat                          red_mask;

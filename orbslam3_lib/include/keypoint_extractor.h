@@ -26,7 +26,7 @@
 
 #include <opencv2/opencv.hpp>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 class keypoint_extractor
@@ -95,4 +95,4 @@ class keypoint_extractor
     cv::Ptr<cv::Feature2D>   _descriptor;
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

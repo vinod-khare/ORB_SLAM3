@@ -26,7 +26,7 @@
 #include <cstddef>
 #include <string>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 class frame_drawer;
 class map_drawer;
@@ -74,4 +74,4 @@ class viewer
     std::atomic<bool> _localization_requested{false};
     std::atomic<bool> _reset_requested{false};
 };
-} // namespace ORB_SLAM3
+} // namespace zenslam

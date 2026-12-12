@@ -25,7 +25,7 @@
 
 #include <spdlog/spdlog.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 namespace
@@ -1071,4 +1071,4 @@ Eigen::Vector3f key_frame::get_right_translation(const geometric_camera &camera)
 
 void key_frame::set_key_frame_database(key_frame_database *pKFDB) { database = pKFDB; }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

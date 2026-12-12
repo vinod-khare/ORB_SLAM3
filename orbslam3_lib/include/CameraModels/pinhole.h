@@ -24,7 +24,7 @@
 
 #include <assert.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 class pinhole : public geometric_camera
 {
@@ -105,6 +105,6 @@ class pinhole : public geometric_camera
     //       [fx, fy, cx, cy]
     two_view_reconstruction *_two_view_reconstruction;
 };
-} // namespace ORB_SLAM3
+} // namespace zenslam
 
 #endif // CAMERAMODELS_PINHOLE_H

@@ -30,7 +30,7 @@
 #include <opencv2/core/core.hpp>
 #include <opencv2/features2d/features2d.hpp>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 class descriptor_matcher
@@ -111,4 +111,4 @@ class descriptor_matcher
     bool  _check_orientation;
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

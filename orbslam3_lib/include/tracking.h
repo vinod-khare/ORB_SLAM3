@@ -36,7 +36,7 @@
 #include <mutex>
 #include <unordered_set>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 class local_mapping;
@@ -350,6 +350,6 @@ class tracking
     cv::Mat right_image;
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam
 
 #endif // TRACKING_H

@@ -28,7 +28,7 @@
 #include <mutex>
 #include <vector>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 class key_frame;
@@ -70,6 +70,6 @@ class key_frame_database
     std::mutex database_mutex;
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam
 
 #endif

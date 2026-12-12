@@ -27,7 +27,7 @@
 
 using namespace std;
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 key_frame_database::key_frame_database(const place_vocabulary &voc) : vocabulary(&voc) { inverted_file.resize(voc.size()); }
@@ -885,4 +885,4 @@ vector<key_frame *> key_frame_database::detect_relocalization_candidates(frame *
     return vpRelocCandidates;
 }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

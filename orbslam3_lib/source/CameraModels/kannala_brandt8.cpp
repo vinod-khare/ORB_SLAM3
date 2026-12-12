@@ -20,7 +20,7 @@
 
 #include <opencv2/calib3d.hpp>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 cv::Point2f kannala_brandt8::project(const cv::Point3f &p3D)
@@ -454,4 +454,4 @@ bool kannala_brandt8::is_equal(geometric_camera &pCam) const
     return is_same_camera;
 }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

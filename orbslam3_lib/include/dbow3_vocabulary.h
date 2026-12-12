@@ -8,7 +8,7 @@
 
 #include <opencv2/core/mat.hpp>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 class binary_dbow3_vocabulary;
 
@@ -28,4 +28,4 @@ class dbow3_vocabulary
   private:
     std::unique_ptr<binary_dbow3_vocabulary> _vocabulary;
 };
-} // namespace ORB_SLAM3
+} // namespace zenslam

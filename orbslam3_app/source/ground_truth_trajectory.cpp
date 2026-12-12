@@ -12,7 +12,7 @@
 #include <Eigen/Geometry>
 #include <Eigen/SVD>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 ground_truth_trajectory::ground_truth_trajectory(const std::string &path, const Sophus::SE3d &body_to_camera) : _body_to_camera(body_to_camera)
 {
@@ -163,4 +163,4 @@ std::optional<Eigen::Matrix4d> ground_truth_trajectory::alignment(const trajecto
     }
     return transform;
 }
-} // namespace ORB_SLAM3
+} // namespace zenslam

@@ -30,7 +30,7 @@
 
 #include <spdlog/spdlog.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 long unsigned int frame::next_id = 0;
@@ -232,7 +232,7 @@ void frame::initialize_features(const cv::Mat &left, const camera_vector &camera
             right_grid[x][y].clear();
         }
     }
-    is_fisheye_stereo = ORB_SLAM3::is_fisheye_stereo(cameras);
+    is_fisheye_stereo = zenslam::is_fisheye_stereo(cameras);
     feature_count     = static_cast<int>(keypoints.size() + (is_fisheye_stereo ? right_keypoints.size() : 0));
     map_points.assign(feature_count, nullptr);
     outliers.assign(feature_count, false);
@@ -1099,4 +1099,4 @@ bool frame::is_in_frustum_checks(map_point *pMP, float viewingCosLimit, const ca
 
 Eigen::Vector3f frame::unproject_stereo_fisheye(const int &i) const { return _world_from_camera_rotation * stereo_3d_points[i] + _camera_origin; }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

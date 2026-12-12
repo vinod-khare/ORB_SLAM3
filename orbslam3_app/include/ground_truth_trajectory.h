@@ -8,7 +8,7 @@
 #include <Eigen/Core>
 #include <sophus/se3.hpp>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 using trajectory_samples = std::vector<std::pair<double, Eigen::Vector3d>>;
 
@@ -27,4 +27,4 @@ class ground_truth_trajectory
     Sophus::SE3d                                 _body_to_camera;
     bool                                         _body_frame{false};
 };
-} // namespace ORB_SLAM3
+} // namespace zenslam

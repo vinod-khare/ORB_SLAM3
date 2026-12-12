@@ -144,7 +144,7 @@ void frame_prefetcher::run(std::stop_token stop_token)
             frame                               prepared;
             std::chrono::steady_clock::duration preprocessing_time{};
             {
-                const ORB_SLAM3::time_this timer(preprocessing_time);
+                const zenslam::time_this timer(preprocessing_time);
                 prepared.filename = _reader.image_path(index);
                 if (_inertial)
                 {
@@ -183,7 +183,7 @@ void frame_prefetcher::run(std::stop_token stop_token)
                 preprocess_image(prepared.image, size, *clahe, _image_scale != 1.f, &prepared.color);
                 if (_precompute_optical_flow)
                 {
-                    prepared.optical_flow_pyramid = ORB_SLAM3::frame::build_optical_flow_pyramid(prepared.image);
+                    prepared.optical_flow_pyramid = zenslam::frame::build_optical_flow_pyramid(prepared.image);
                 }
 
                 if (_stereo)

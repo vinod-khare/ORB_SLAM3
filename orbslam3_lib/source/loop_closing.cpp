@@ -31,7 +31,7 @@
 
 #include <spdlog/spdlog.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 loop_closing::loop_closing(processing_statistics &statistics, camera_view cameras, atlas *pAtlas, key_frame_database *pDB, place_vocabulary *pVoc, const bool bFixScale, const bool bActiveLC)
@@ -2170,4 +2170,4 @@ bool loop_closing::is_finished()
     return finished;
 }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

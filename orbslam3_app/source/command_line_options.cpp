@@ -230,7 +230,7 @@ command_line_options::command_line_options(int argc, char **argv)
     viewer.ground_truth_correct_scale = slam_type == "mono";
     if (use_viewer)
     {
-        ORB_SLAM3::read_viewer_settings(viewer, settings, settings_path);
+        zenslam::read_viewer_settings(viewer, settings, settings_path);
     }
     if (values.count("keypoint.detector.type"))
     {

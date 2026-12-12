@@ -26,7 +26,7 @@
 #include <Eigen/Core>
 #include <sophus/se3.hpp>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 /** OpenCV two-view geometry with SLAM-specific model and motion acceptance checks. */
@@ -69,4 +69,4 @@ class two_view_reconstruction
     std::vector<std::size_t> _reference_indices;
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

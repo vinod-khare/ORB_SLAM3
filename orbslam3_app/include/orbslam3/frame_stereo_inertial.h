@@ -10,6 +10,6 @@ namespace orbslam3
 class frame_stereo_inertial : public frame_stereo
 {
   public:
-    std::vector<ORB_SLAM3::imu::point> imu;
+    std::vector<zenslam::imu::point> imu;
 };
 } // namespace orbslam3

@@ -30,7 +30,7 @@
 
 #include <spdlog/spdlog.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 sim3_solver::sim3_solver(geometric_camera          &camera,
@@ -518,4 +518,4 @@ void sim3_solver::from_camera_to_image(const vector<Eigen::Vector3f> &camera_poi
     }
 }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

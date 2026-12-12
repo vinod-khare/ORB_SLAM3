@@ -28,7 +28,7 @@
 #include <gsl/gsl>
 #include <spdlog/spdlog.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 local_mapping::local_mapping(processing_statistics &statistics, camera_view cameras, system *pSys, atlas *pAtlas, const float bMonocular, bool bInertial, const string &_strSeqName)
@@ -1580,4 +1580,4 @@ double local_mapping::get_current_key_frame_time() const
 
 key_frame *local_mapping::get_current_key_frame() const { return current_key_frame; }
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

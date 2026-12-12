@@ -31,7 +31,7 @@
 
 #include <spdlog/spdlog.h>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 class settings
@@ -208,6 +208,6 @@ class settings
     float _far_point_threshold;
     bool  _loop_closing_enabled{true};
 };
-}; // namespace ORB_SLAM3
+}; // namespace zenslam
 
 #endif // ORB_SLAM3_SETTINGS_H

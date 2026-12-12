@@ -14,7 +14,7 @@
 // Legacy core headers rely on unqualified standard-library names.
 using namespace std;
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 class dbow2_vocabulary;
 class dbow3_vocabulary;
@@ -42,4 +42,4 @@ class place_vocabulary
     std::unique_ptr<dbow2_vocabulary> _dbow2;
     std::unique_ptr<dbow3_vocabulary> _dbow3;
 };
-} // namespace ORB_SLAM3
+} // namespace zenslam

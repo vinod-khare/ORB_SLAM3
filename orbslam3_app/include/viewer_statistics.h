@@ -10,7 +10,7 @@
 
 #include <sophus/se3.hpp>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 /** Coherent, bounded telemetry shared by playback and the UI thread. */
@@ -53,4 +53,4 @@ class viewer_statistics
     std::optional<double> _first_timestamp;
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

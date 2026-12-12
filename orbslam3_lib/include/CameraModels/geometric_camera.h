@@ -28,7 +28,7 @@
 
 #include <sophus/se3.hpp>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 class geometric_camera
 {
@@ -128,6 +128,6 @@ using camera_vector = std::vector<std::unique_ptr<geometric_camera>>;
 using camera_view   = std::span<const std::unique_ptr<geometric_camera>>;
 
 inline bool is_fisheye_stereo(camera_view cameras) { return cameras.size() == 2 && cameras[0]->get_type() == geometric_camera::cam_fisheye; }
-} // namespace ORB_SLAM3
+} // namespace zenslam
 
 #endif // CAMERAMODELS_GEOMETRICCAMERA_H

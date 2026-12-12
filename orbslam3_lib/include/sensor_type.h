@@ -1,6 +1,6 @@
 #pragma once
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 enum sensor_type : int
@@ -13,4 +13,4 @@ enum sensor_type : int
     imu_rgbd      = 5,
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

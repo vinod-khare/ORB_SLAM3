@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <mutex>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 
 /** Thread-safe, bounded statistics storage, independent of logging and rendering. */
@@ -122,4 +122,4 @@ class processing_statistics
     snapshot           _snapshot;
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam

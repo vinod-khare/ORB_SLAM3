@@ -27,7 +27,7 @@
 #include <set>
 #include <vector>
 
-namespace ORB_SLAM3
+namespace zenslam
 {
 /** Owns maps and synchronizes access to the active map. */
 class atlas
@@ -92,4 +92,4 @@ class atlas
     std::mutex _mutex;
 };
 
-} // namespace ORB_SLAM3
+} // namespace zenslam
