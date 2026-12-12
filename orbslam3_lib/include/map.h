@@ -35,7 +35,6 @@ class key_frame_database;
 class map
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     map();
     map(int initKFid);
     ~map();

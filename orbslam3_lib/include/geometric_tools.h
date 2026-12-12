@@ -36,8 +36,6 @@ class geometric_camera;
 class geometric_tools
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
     static bool solve_pnp_ransac(const std::vector<cv::Point3f> &world_points,
                                  const std::vector<cv::Point2f> &image_points,
                                  const std::vector<float>       &max_errors,

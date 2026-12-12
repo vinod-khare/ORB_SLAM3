@@ -38,7 +38,6 @@ class map_point
 {
 
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     map_point();
 
     map_point(const Eigen::Vector3f &Pos, key_frame *pRefKF, map *pMap);

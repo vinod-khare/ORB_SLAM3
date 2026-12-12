@@ -31,7 +31,6 @@ namespace ORB_SLAM3
 class sim3_solver
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     sim3_solver(geometric_camera               &camera,
                 key_frame                      *first_key_frame,
                 key_frame                      *second_key_frame,

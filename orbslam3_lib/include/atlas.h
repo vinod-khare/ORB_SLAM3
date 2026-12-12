@@ -33,8 +33,6 @@ namespace ORB_SLAM3
 class atlas
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
     atlas() = default;
     atlas(int initial_key_frame_id);
     ~atlas();

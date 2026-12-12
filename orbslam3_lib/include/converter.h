@@ -36,7 +36,6 @@ namespace ORB_SLAM3
 class converter
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     static g2o::SE3Quat to_se3_quat(const cv::Mat &transform);
     static g2o::SE3Quat to_se3_quat(const Sophus::SE3f &transform);
     static g2o::SE3Quat to_se3_quat(const g2o::Sim3 &similarity);

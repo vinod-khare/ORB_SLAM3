@@ -39,7 +39,6 @@ class loop_closing;
 class local_mapping
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     local_mapping(processing_statistics &statistics, camera_view cameras, system *pSys, atlas *pAtlas, const float bMonocular, bool bInertial, const string &_strSeqName = std::string());
 
     void set_loop_closer(loop_closing *pLoopCloser);

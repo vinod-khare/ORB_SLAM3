@@ -103,8 +103,6 @@ class descriptor_matcher
     static const int low_distance_threshold;
     static const int high_distance_threshold;
     static const int orientation_histogram_bins;
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
   protected:
     static float radius_by_viewing_cos(const float &viewCos);
     void  compute_three_maxima(const std::vector<int> *histo, const int L, int &ind1, int &ind2, int &ind3);

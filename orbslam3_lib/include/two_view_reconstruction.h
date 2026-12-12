@@ -33,7 +33,6 @@ namespace ORB_SLAM3
 class two_view_reconstruction
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     two_view_reconstruction(const Eigen::Matrix3f &k, float sigma = 1.0, int iterations = 200);
 
     /**

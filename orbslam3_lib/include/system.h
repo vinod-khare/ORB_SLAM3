@@ -59,7 +59,6 @@ class system
     static constexpr auto imu_rgbd      = ORB_SLAM3::imu_rgbd;
 
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     // Takes ownership of parsed settings and launches the Local Mapping and Loop Closing threads.
     system(const string &vocabulary_file, std::unique_ptr<settings> settings, int initial_frame = 0, const string &sequence = std::string());
     ~system();

@@ -84,8 +84,6 @@ class loop_closing
 
     bool is_finished();
 
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
   protected:
     processing_statistics &_statistics;
     camera_view            _cameras;

@@ -69,7 +69,6 @@ template <typename T_ = double> Eigen::Matrix<T_, 3, 3> normalize_rotation(const
 class imu_cam_pose
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     imu_cam_pose() {}
     imu_cam_pose(key_frame *pKF, camera_view cameras);
     imu_cam_pose(const frame *pF, const camera_vector &cameras, const imu::calib &imu_calibration);
@@ -112,7 +111,6 @@ class imu_cam_pose
 class inverse_depth_point
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     inverse_depth_point() {}
     inverse_depth_point(double _rho, double _u, double _v, const geometric_camera &camera);
 
@@ -135,7 +133,6 @@ class inverse_depth_point
 class vertex_pose : public g2o::BaseVertex<6, imu_cam_pose>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     vertex_pose(key_frame *pKF, camera_view cameras) { setEstimate(imu_cam_pose(pKF, cameras)); }
     vertex_pose(const frame *pF, const camera_vector &cameras, const imu::calib &imu_calibration) { setEstimate(imu_cam_pose(pF, cameras, imu_calibration)); }
 
@@ -155,7 +152,6 @@ class vertex_pose_4dof : public g2o::BaseVertex<4, imu_cam_pose>
 {
     // Translation and yaw are the only optimizable variables
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     vertex_pose_4dof(key_frame *pKF, camera_view cameras) { setEstimate(imu_cam_pose(pKF, cameras)); }
     vertex_pose_4dof(const frame *pF, const camera_vector &cameras, const imu::calib &imu_calibration) { setEstimate(imu_cam_pose(pF, cameras, imu_calibration)); }
     vertex_pose_4dof(Eigen::Matrix3d &_Rwc, const Eigen::Vector3d &_twc, key_frame *pKF, camera_view cameras) { setEstimate(imu_cam_pose(_Rwc, _twc, pKF, cameras)); }
@@ -182,7 +178,6 @@ class vertex_pose_4dof : public g2o::BaseVertex<4, imu_cam_pose>
 class vertex_velocity : public g2o::BaseVertex<3, Eigen::Vector3d>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     vertex_velocity() {}
     vertex_velocity(key_frame *pKF);
     vertex_velocity(const frame *pF);
@@ -203,7 +198,6 @@ class vertex_velocity : public g2o::BaseVertex<3, Eigen::Vector3d>
 class vertex_gyro_bias : public g2o::BaseVertex<3, Eigen::Vector3d>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     vertex_gyro_bias() {}
     vertex_gyro_bias(key_frame *pKF);
     vertex_gyro_bias(const frame *pF);
@@ -224,7 +218,6 @@ class vertex_gyro_bias : public g2o::BaseVertex<3, Eigen::Vector3d>
 class vertex_acc_bias : public g2o::BaseVertex<3, Eigen::Vector3d>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     vertex_acc_bias() {}
     vertex_acc_bias(key_frame *pKF);
     vertex_acc_bias(const frame *pF);
@@ -246,7 +239,6 @@ class vertex_acc_bias : public g2o::BaseVertex<3, Eigen::Vector3d>
 class gravity_direction
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     gravity_direction() {}
     gravity_direction(const Eigen::Matrix3d& pRwg) : rotation_world_gravity(pRwg) {}
 
@@ -261,7 +253,6 @@ class gravity_direction
 class vertex_gravity_direction : public g2o::BaseVertex<2, gravity_direction>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     vertex_gravity_direction() {}
     vertex_gravity_direction(const Eigen::Matrix3d& pRwg) { setEstimate(gravity_direction(pRwg)); }
 
@@ -281,7 +272,6 @@ class vertex_gravity_direction : public g2o::BaseVertex<2, gravity_direction>
 class vertex_scale : public g2o::BaseVertex<1, double>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     vertex_scale() { setEstimate(1.0); }
     vertex_scale(double ps) { setEstimate(ps); }
 
@@ -297,7 +287,6 @@ class vertex_scale : public g2o::BaseVertex<1, double>
 class vertex_inverse_depth : public g2o::BaseVertex<1, inverse_depth_point>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     vertex_inverse_depth() {}
     vertex_inverse_depth(double invDepth, double u, double v, const geometric_camera &camera) { setEstimate(inverse_depth_point(invDepth, u, v, camera)); }
 
@@ -316,8 +305,6 @@ class vertex_inverse_depth : public g2o::BaseVertex<1, inverse_depth_point>
 class edge_mono : public g2o::BaseBinaryEdge<2, Eigen::Vector2d, g2o::VertexSBAPointXYZ, vertex_pose>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
     edge_mono(int cam_idx_ = 0) : cam_idx(cam_idx_) {}
 
     virtual bool read(std::istream &is) { return false; }
@@ -365,8 +352,6 @@ class edge_mono : public g2o::BaseBinaryEdge<2, Eigen::Vector2d, g2o::VertexSBAP
 class edge_mono_only_pose : public g2o::BaseUnaryEdge<2, Eigen::Vector2d, vertex_pose>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
     edge_mono_only_pose(const Eigen::Vector3f &Xw_, int cam_idx_ = 0) : point_world(Xw_.cast<double>()), cam_idx(cam_idx_) {}
 
     virtual bool read(std::istream &is) { return false; }
@@ -401,8 +386,6 @@ class edge_mono_only_pose : public g2o::BaseUnaryEdge<2, Eigen::Vector2d, vertex
 class edge_stereo : public g2o::BaseBinaryEdge<3, Eigen::Vector3d, g2o::VertexSBAPointXYZ, vertex_pose>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
     edge_stereo(int cam_idx_ = 0) : cam_idx(cam_idx_) {}
 
     virtual bool read(std::istream &is) { return false; }
@@ -443,8 +426,6 @@ class edge_stereo : public g2o::BaseBinaryEdge<3, Eigen::Vector3d, g2o::VertexSB
 class edge_stereo_only_pose : public g2o::BaseUnaryEdge<3, Eigen::Vector3d, vertex_pose>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
     edge_stereo_only_pose(const Eigen::Vector3f &Xw_, int cam_idx_ = 0) : point_world(Xw_.cast<double>()), cam_idx(cam_idx_) {}
 
     virtual bool read(std::istream &is) { return false; }
@@ -473,8 +454,6 @@ class edge_stereo_only_pose : public g2o::BaseUnaryEdge<3, Eigen::Vector3d, vert
 class edge_inertial : public g2o::BaseMultiEdge<9, vector_9d>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
     edge_inertial(imu::preintegrated *pInt);
 
     virtual bool read(std::istream &is) { return false; }
@@ -531,8 +510,6 @@ class edge_inertial : public g2o::BaseMultiEdge<9, vector_9d>
 class edge_inertial_gs : public g2o::BaseMultiEdge<9, vector_9d>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
     edge_inertial_gs(imu::preintegrated *pInt);
 
     virtual bool read(std::istream &is) { return false; }
@@ -624,8 +601,6 @@ class edge_inertial_gs : public g2o::BaseMultiEdge<9, vector_9d>
 class edge_gyro_rw : public g2o::BaseBinaryEdge<3, Eigen::Vector3d, vertex_gyro_bias, vertex_gyro_bias>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
     edge_gyro_rw() {}
 
     virtual bool read(std::istream &is) { return false; }
@@ -663,8 +638,6 @@ class edge_gyro_rw : public g2o::BaseBinaryEdge<3, Eigen::Vector3d, vertex_gyro_
 class edge_acc_rw : public g2o::BaseBinaryEdge<3, Eigen::Vector3d, vertex_acc_bias, vertex_acc_bias>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
     edge_acc_rw() {}
 
     virtual bool read(std::istream &is) { return false; }
@@ -702,8 +675,6 @@ class edge_acc_rw : public g2o::BaseBinaryEdge<3, Eigen::Vector3d, vertex_acc_bi
 class constraint_pose_imu
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
     constraint_pose_imu(const Eigen::Matrix3d &Rwb_, const Eigen::Vector3d &twb_, const Eigen::Vector3d &vwb_, const Eigen::Vector3d &bg_, const Eigen::Vector3d &ba_, const matrix_15d &H_)
         : rotation_world_body(Rwb_), translation_world_body(twb_), vwb(vwb_), bg(bg_), ba(ba_), information_matrix(H_)
     {
@@ -731,7 +702,6 @@ class constraint_pose_imu
 class edge_prior_pose_imu : public g2o::BaseMultiEdge<15, vector_15d>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     edge_prior_pose_imu(const constraint_pose_imu *c);
 
     virtual bool read(std::istream &is) { return false; }
@@ -771,8 +741,6 @@ class edge_prior_pose_imu : public g2o::BaseMultiEdge<15, vector_15d>
 class edge_prior_acc : public g2o::BaseUnaryEdge<3, Eigen::Vector3d, vertex_acc_bias>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
     edge_prior_acc(const Eigen::Vector3f &bprior_) : bprior(bprior_.cast<double>()) {}
 
     virtual bool read(std::istream &is) { return false; }
@@ -797,8 +765,6 @@ class edge_prior_acc : public g2o::BaseUnaryEdge<3, Eigen::Vector3d, vertex_acc_
 class edge_prior_gyro : public g2o::BaseUnaryEdge<3, Eigen::Vector3d, vertex_gyro_bias>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
     edge_prior_gyro(const Eigen::Vector3f &bprior_) : bprior(bprior_.cast<double>()) {}
 
     virtual bool read(std::istream &is) { return false; }
@@ -823,8 +789,6 @@ class edge_prior_gyro : public g2o::BaseUnaryEdge<3, Eigen::Vector3d, vertex_gyr
 class edge_4dof : public g2o::BaseBinaryEdge<6, vector_6d, vertex_pose_4dof, vertex_pose_4dof>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
     edge_4dof(const Eigen::Matrix4d &deltaT)
     {
         relative_pose        = deltaT;

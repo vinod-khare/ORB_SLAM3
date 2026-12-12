@@ -52,7 +52,6 @@ class point
     Eigen::Vector3f a;
     Eigen::Vector3f w;
     double          t;
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
 };
 
 // IMU biases (gyro and accelerometer)
@@ -74,7 +73,6 @@ class bias
     float bwx;
     float bwy;
     float bwz;
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
 };
 
 // IMU calibration (Tbc, Tcb, noise)
@@ -107,14 +105,12 @@ class integrated_rotation
     float           delta_time;
     Eigen::Matrix3f delta_rotation;
     Eigen::Matrix3f right_jacobian;
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
 };
 
 // Preintegration of Imu Measurements
 class preintegrated
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     preintegrated(const bias &original_bias, const calib &calibration);
     preintegrated(const preintegrated *previous_preintegration);
     preintegrated() {}
@@ -182,7 +178,6 @@ class preintegrated
 
     struct integrable
     {
-        EIGEN_MAKE_ALIGNED_OPERATOR_NEW
         integrable() {}
         integrable(const Eigen::Vector3f &acceleration, const Eigen::Vector3f &angular_velocity, const float &time_step) : a(acceleration), w(angular_velocity), t(time_step) {}
         Eigen::Vector3f a;

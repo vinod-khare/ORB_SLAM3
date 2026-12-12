@@ -38,8 +38,6 @@ class map;
 class key_frame_database
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
     key_frame_database() {}
     key_frame_database(const place_vocabulary &voc);
 

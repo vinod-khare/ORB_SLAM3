@@ -47,7 +47,6 @@ class geometric_camera;
 class key_frame
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     key_frame(frame &F, map *pMap, key_frame_database *pKFDB, const imu::calib &imu_calibration = {});
 
     // Pose functions

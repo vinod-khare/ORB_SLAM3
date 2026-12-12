@@ -168,8 +168,6 @@ class frame
     bool            _has_velocity;
 
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
     // Vocabulary used for relocalization.
     place_vocabulary *place_vocabulary_ptr;
 

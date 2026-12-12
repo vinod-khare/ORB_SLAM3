@@ -47,7 +47,7 @@ keypoint:
   # ORB, SIFT, BRISK; independent of the keypoint detector.
   # SIFT requires vocab/TUMVI_SIFT.dbow3 (used by run.sh), not vocab/ORBvoc.dbow3.
   descriptor:
-    type: "SIFT"
+    type: "ORB"
 
 # Flow-first tracking with descriptor recovery/keyframes (0: off, 1: on)
 tracking:

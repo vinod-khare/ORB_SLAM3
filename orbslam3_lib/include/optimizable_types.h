@@ -30,8 +30,6 @@ namespace ORB_SLAM3
 class edge_se3_project_xyz_only_pose : public g2o::BaseUnaryEdge<2, Eigen::Vector2d, g2o::VertexSE3Expmap>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
     explicit edge_se3_project_xyz_only_pose(geometric_camera &camera) : camera(camera) {}
 
     bool read(std::istream &is);
@@ -60,8 +58,6 @@ class edge_se3_project_xyz_only_pose : public g2o::BaseUnaryEdge<2, Eigen::Vecto
 class edge_se3_project_xyz_only_pose_to_body : public g2o::BaseUnaryEdge<2, Eigen::Vector2d, g2o::VertexSE3Expmap>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
     explicit edge_se3_project_xyz_only_pose_to_body(geometric_camera &camera) : camera(camera) {}
 
     bool read(std::istream &is);
@@ -92,8 +88,6 @@ class edge_se3_project_xyz_only_pose_to_body : public g2o::BaseUnaryEdge<2, Eige
 class edge_se3_project_xyz : public g2o::BaseBinaryEdge<2, Eigen::Vector2d, g2o::VertexSBAPointXYZ, g2o::VertexSE3Expmap>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
     explicit edge_se3_project_xyz(geometric_camera &camera);
 
     bool read(std::istream &is);
@@ -123,8 +117,6 @@ class edge_se3_project_xyz : public g2o::BaseBinaryEdge<2, Eigen::Vector2d, g2o:
 class edge_se3_project_xyz_to_body : public g2o::BaseBinaryEdge<2, Eigen::Vector2d, g2o::VertexSBAPointXYZ, g2o::VertexSE3Expmap>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
     explicit edge_se3_project_xyz_to_body(geometric_camera &camera);
 
     bool read(std::istream &is);
@@ -155,7 +147,6 @@ class edge_se3_project_xyz_to_body : public g2o::BaseBinaryEdge<2, Eigen::Vector
 class vertex_sim3_expmap : public g2o::BaseVertex<7, g2o::Sim3>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     explicit vertex_sim3_expmap(camera_view cameras);
     virtual bool read(std::istream &is);
     virtual bool write(std::ostream &os) const;
@@ -183,7 +174,6 @@ class vertex_sim3_expmap : public g2o::BaseVertex<7, g2o::Sim3>
 class edge_sim3_project_xyz : public g2o::BaseBinaryEdge<2, Eigen::Vector2d, g2o::VertexSBAPointXYZ, ORB_SLAM3::vertex_sim3_expmap>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     edge_sim3_project_xyz();
     virtual bool read(std::istream &is);
     virtual bool write(std::ostream &os) const;
@@ -201,7 +191,6 @@ class edge_sim3_project_xyz : public g2o::BaseBinaryEdge<2, Eigen::Vector2d, g2o
 class edge_inverse_sim3_project_xyz : public g2o::BaseBinaryEdge<2, Eigen::Vector2d, g2o::VertexSBAPointXYZ, vertex_sim3_expmap>
 {
   public:
-    EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     edge_inverse_sim3_project_xyz();
     virtual bool read(std::istream &is);
     virtual bool write(std::ostream &os) const;
