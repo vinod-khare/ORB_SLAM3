@@ -38,24 +38,25 @@ long unsigned int frame::next_id = 0;
 // For stereo fisheye matching
 
 frame::frame()
-    : imu_constraint(nullptr), _has_pose(false), _has_velocity(false), imu_preintegrated(nullptr), previous_frame(nullptr), frame_imu_preintegrated(nullptr), reference_key_frame(nullptr),
+    : imu_constraint(nullptr), imu_preintegrated(nullptr), previous_frame(nullptr), frame_imu_preintegrated(nullptr), reference_key_frame(nullptr), _has_pose(false), _has_velocity(false),
       _is_set(false), _imu_preintegrated(false)
 {
 }
 
 // Copy Constructor
 frame::frame(const frame &frame)
-    : imu_constraint(frame.imu_constraint), _camera_from_world(frame._camera_from_world), _has_pose(false), _has_velocity(false), place_vocabulary_ptr(frame.place_vocabulary_ptr),
-      timestamp(frame.timestamp), optical_flow_pyramid(frame.optical_flow_pyramid), right_optical_flow_pyramid(frame.right_optical_flow_pyramid), depth_threshold(frame.depth_threshold),
-      feature_count(frame.feature_count), keypoints(frame.keypoints), right_keypoints(frame.right_keypoints), is_fisheye_stereo(frame.is_fisheye_stereo), map_points(frame.map_points),
-      right_coordinates(frame.right_coordinates), depths(frame.depths), bow_vector(frame.bow_vector), feature_vector(frame.feature_vector), outliers(frame.outliers),
-      close_map_point_count(frame.close_map_point_count), grid_element_width_inverse(frame.grid_element_width_inverse), grid_element_height_inverse(frame.grid_element_height_inverse),
-      imu_bias(frame.imu_bias), imu_preintegrated(frame.imu_preintegrated), last_key_frame(frame.last_key_frame), previous_frame(frame.previous_frame),
-      frame_imu_preintegrated(frame.frame_imu_preintegrated), id(frame.id), reference_key_frame(frame.reference_key_frame), scale_levels(frame.scale_levels), scale_factor(frame.scale_factor),
-      log_scale_factor(frame.log_scale_factor), scale_factors(frame.scale_factors), inverse_scale_factors(frame.inverse_scale_factors), level_sigma_squared(frame.level_sigma_squared),
+    : imu_constraint(frame.imu_constraint), place_vocabulary_ptr(frame.place_vocabulary_ptr), timestamp(frame.timestamp), optical_flow_pyramid(frame.optical_flow_pyramid),
+      right_optical_flow_pyramid(frame.right_optical_flow_pyramid), depth_threshold(frame.depth_threshold), feature_count(frame.feature_count), keypoints(frame.keypoints),
+      right_keypoints(frame.right_keypoints), is_fisheye_stereo(frame.is_fisheye_stereo), map_points(frame.map_points), right_coordinates(frame.right_coordinates), depths(frame.depths),
+      bow_vector(frame.bow_vector), feature_vector(frame.feature_vector), outliers(frame.outliers), close_map_point_count(frame.close_map_point_count),
+      grid_element_width_inverse(frame.grid_element_width_inverse), grid_element_height_inverse(frame.grid_element_height_inverse), imu_bias(frame.imu_bias),
+      imu_preintegrated(frame.imu_preintegrated), last_key_frame(frame.last_key_frame), previous_frame(frame.previous_frame), frame_imu_preintegrated(frame.frame_imu_preintegrated),
+      id(frame.id), reference_key_frame(frame.reference_key_frame), scale_levels(frame.scale_levels), scale_factor(frame.scale_factor), log_scale_factor(frame.log_scale_factor),
+      scale_factors(frame.scale_factors), inverse_scale_factors(frame.inverse_scale_factors), level_sigma_squared(frame.level_sigma_squared),
       inverse_level_sigma_squared(frame.inverse_level_sigma_squared), min_x(frame.min_x), max_x(frame.max_x), min_y(frame.min_y), max_y(frame.max_y), name_file(frame.name_file),
-      dataset(frame.dataset), _is_set(frame._is_set), _imu_preintegrated(frame._imu_preintegrated), _imu_mutex(frame._imu_mutex), mono_left(frame.mono_left), mono_right(frame.mono_right),
-      left_to_right_matches(frame.left_to_right_matches), right_to_left_matches(frame.right_to_left_matches), stereo_3d_points(frame.stereo_3d_points)
+      dataset(frame.dataset), mono_left(frame.mono_left), mono_right(frame.mono_right), left_to_right_matches(frame.left_to_right_matches), right_to_left_matches(frame.right_to_left_matches),
+      stereo_3d_points(frame.stereo_3d_points), _camera_from_world(frame._camera_from_world), _has_pose(false), _has_velocity(false), _is_set(frame._is_set),
+      _imu_preintegrated(frame._imu_preintegrated), _imu_mutex(frame._imu_mutex)
 {
     color_image         = frame.color_image;
     color_image_right   = frame.color_image_right;
@@ -325,9 +326,9 @@ bool frame::reliable_flow_inliers(const cv::Size &image_size, int minimum_inlier
 }
 
 frame::frame(double timestamp, place_vocabulary *vocabulary, float depth_threshold, frame *previous)
-    : imu_constraint(nullptr), _has_pose(false), _has_velocity(false), place_vocabulary_ptr(vocabulary), timestamp(timestamp), depth_threshold(depth_threshold), feature_count(0),
-      close_map_point_count(0), imu_preintegrated(nullptr), last_key_frame(nullptr), previous_frame(previous), frame_imu_preintegrated(nullptr), id(next_id++), reference_key_frame(nullptr),
-      scale_levels(0), scale_factor(1), log_scale_factor(0), dataset(0), _is_set(false), _imu_preintegrated(false), mono_left(-1), mono_right(-1)
+    : imu_constraint(nullptr), place_vocabulary_ptr(vocabulary), timestamp(timestamp), depth_threshold(depth_threshold), feature_count(0), close_map_point_count(0), imu_preintegrated(nullptr),
+      last_key_frame(nullptr), previous_frame(previous), frame_imu_preintegrated(nullptr), id(next_id++), reference_key_frame(nullptr), scale_levels(0), scale_factor(1), log_scale_factor(0),
+      dataset(0), mono_left(-1), mono_right(-1), _has_pose(false), _has_velocity(false), _is_set(false), _imu_preintegrated(false)
 {
     if (previous && previous->has_velocity())
     {

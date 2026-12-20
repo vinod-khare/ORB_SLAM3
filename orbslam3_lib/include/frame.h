@@ -150,24 +150,6 @@ class frame
 
     inline bool has_velocity() const { return _has_velocity; }
 
-  private:
-    // Sophus/Eigen migration
-    Sophus::SE3<float>         _camera_from_world;
-    Eigen::Matrix<float, 3, 3> _world_from_camera_rotation;
-    Eigen::Matrix<float, 3, 1> _camera_origin;
-    Eigen::Matrix<float, 3, 3> _world_to_camera_rotation;
-    Eigen::Matrix<float, 3, 1> _world_to_camera_translation;
-    bool                       _has_pose;
-
-    // Rcw_ not necessary as Sophus has a method for extracting the rotation matrix: Tcw_.rotationMatrix()
-    // tcw_ not necessary as Sophus has a method for extracting the translation vector: Tcw_.translation()
-    // Twc_ not necessary as Sophus has a method for easily computing the inverse pose: Tcw_.inverse()
-
-    // IMU linear velocity
-    Eigen::Vector3f _world_velocity;
-    bool            _has_velocity;
-
-  public:
     // Vocabulary used for relocalization.
     place_vocabulary *place_vocabulary_ptr;
 
@@ -258,23 +240,6 @@ class frame
 
     int dataset;
 
-  private:
-    // Undistort keypoints using the primary camera. Stereo must be rectified.
-    void _undistort_keypoints(geometric_camera &camera);
-
-    // Computes image bounds for the undistorted image.
-    void _compute_image_bounds(const cv::Mat &imLeft, geometric_camera &camera);
-
-    // Assign keypoints to the grid for speed up feature matching.
-    void _assign_features_to_grid();
-
-    bool _is_set;
-
-    bool _imu_preintegrated;
-
-    std::shared_ptr<std::mutex> _imu_mutex{std::make_shared<std::mutex>()};
-
-  public:
     // Number of Non Lapping Keypoints
     int mono_left, mono_right;
 
@@ -321,6 +286,38 @@ class frame
     }
 
     Sophus::SE3<double> test_pose;
+
+  private:
+    // Undistort keypoints using the primary camera. Stereo must be rectified.
+    void _undistort_keypoints(geometric_camera &camera);
+
+    // Computes image bounds for the undistorted image.
+    void _compute_image_bounds(const cv::Mat &imLeft, geometric_camera &camera);
+
+    // Assign keypoints to the grid for speed up feature matching.
+    void _assign_features_to_grid();
+
+    // Sophus/Eigen migration
+    Sophus::SE3<float>         _camera_from_world;
+    Eigen::Matrix<float, 3, 3> _world_from_camera_rotation;
+    Eigen::Matrix<float, 3, 1> _camera_origin;
+    Eigen::Matrix<float, 3, 3> _world_to_camera_rotation;
+    Eigen::Matrix<float, 3, 1> _world_to_camera_translation;
+    bool                       _has_pose;
+
+    // Rcw_ not necessary as Sophus has a method for extracting the rotation matrix: Tcw_.rotationMatrix()
+    // tcw_ not necessary as Sophus has a method for extracting the translation vector: Tcw_.translation()
+    // Twc_ not necessary as Sophus has a method for easily computing the inverse pose: Tcw_.inverse()
+
+    // IMU linear velocity
+    Eigen::Vector3f _world_velocity;
+    bool            _has_velocity;
+
+    bool _is_set;
+
+    bool _imu_preintegrated;
+
+    std::shared_ptr<std::mutex> _imu_mutex{std::make_shared<std::mutex>()};
 };
 
 } // namespace zenslam
