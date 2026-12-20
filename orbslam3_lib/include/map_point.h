@@ -16,8 +16,7 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef MAP_POINT_H
-#define MAP_POINT_H
+#pragma once
 
 #include "converter.h"
 #include "frame.h"
@@ -177,4 +176,3 @@ class map_point
 
 } // namespace zenslam
 
-#endif // MAP_POINT_H

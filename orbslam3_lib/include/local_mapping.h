@@ -16,8 +16,7 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef LOCAL_MAPPING_H
-#define LOCAL_MAPPING_H
+#pragma once
 
 #include "atlas.h"
 #include "key_frame.h"
@@ -180,4 +179,3 @@ class local_mapping
 
 } // namespace zenslam
 
-#endif // LOCAL_MAPPING_H

@@ -16,8 +16,7 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef CAMERAMODELS_KANNALABRANDT8_H
-#define CAMERAMODELS_KANNALABRANDT8_H
+#pragma once
 
 #include "geometric_camera.h"
 #include "two_view_reconstruction.h"
@@ -121,4 +120,3 @@ class kannala_brandt8 : public geometric_camera
 };
 } // namespace zenslam
 
-#endif // CAMERAMODELS_KANNALABRANDT8_H

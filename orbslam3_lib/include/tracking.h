@@ -16,8 +16,7 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef TRACKING_H
-#define TRACKING_H
+#pragma once
 
 #include "atlas.h"
 #include "frame.h"
@@ -352,4 +351,3 @@ class tracking
 
 } // namespace zenslam
 
-#endif // TRACKING_H

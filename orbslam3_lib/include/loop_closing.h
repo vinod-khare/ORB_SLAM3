@@ -16,8 +16,7 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef LOOP_CLOSING_H
-#define LOOP_CLOSING_H
+#pragma once
 
 #include "atlas.h"
 #include "key_frame.h"
@@ -215,4 +214,3 @@ class loop_closing
 
 } // namespace zenslam
 
-#endif // LOOP_CLOSING_H

@@ -16,8 +16,7 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef CAMERAMODELS_PINHOLE_H
-#define CAMERAMODELS_PINHOLE_H
+#pragma once
 
 #include "geometric_camera.h"
 #include "two_view_reconstruction.h"
@@ -107,4 +106,3 @@ class pinhole : public geometric_camera
 };
 } // namespace zenslam
 
-#endif // CAMERAMODELS_PINHOLE_H

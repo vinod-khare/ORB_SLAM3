@@ -16,8 +16,7 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef KEY_FRAME_H
-#define KEY_FRAME_H
+#pragma once
 
 #include "frame.h"
 #include "geometric_camera.h"
@@ -358,4 +357,3 @@ class key_frame
 
 } // namespace zenslam
 
-#endif // KEY_FRAME_H

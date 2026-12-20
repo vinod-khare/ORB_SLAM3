@@ -16,8 +16,7 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef OPTIMIZER_H
-#define OPTIMIZER_H
+#pragma once
 
 #include "frame.h"
 #include "key_frame.h"
@@ -133,4 +132,3 @@ class optimizer
 
 } // namespace zenslam
 
-#endif // OPTIMIZER_H

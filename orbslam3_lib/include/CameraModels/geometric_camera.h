@@ -16,8 +16,7 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef CAMERAMODELS_GEOMETRICCAMERA_H
-#define CAMERAMODELS_GEOMETRICCAMERA_H
+#pragma once
 
 #include "converter.h"
 #include "geometric_tools.h"
@@ -130,4 +129,3 @@ using camera_view   = std::span<const std::unique_ptr<geometric_camera>>;
 inline bool is_fisheye_stereo(camera_view cameras) { return cameras.size() == 2 && cameras[0]->get_type() == geometric_camera::cam_fisheye; }
 } // namespace zenslam
 
-#endif // CAMERAMODELS_GEOMETRICCAMERA_H

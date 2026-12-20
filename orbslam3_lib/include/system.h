@@ -16,8 +16,7 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef SYSTEM_H
-#define SYSTEM_H
+#pragma once
 
 #include "CameraModels/geometric_camera.h"
 #include "atlas.h"
@@ -244,4 +243,3 @@ class system
 
 } // namespace zenslam
 
-#endif // SYSTEM_H

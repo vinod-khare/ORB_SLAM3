@@ -16,8 +16,7 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef ORB_SLAM3_SETTINGS_H
-#define ORB_SLAM3_SETTINGS_H
+#pragma once
 
 #include "CameraModels/geometric_camera.h"
 #include "descriptor_matcher_type.h"
@@ -210,4 +209,3 @@ class settings
 };
 }; // namespace zenslam
 
-#endif // ORB_SLAM3_SETTINGS_H

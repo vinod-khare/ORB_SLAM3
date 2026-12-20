@@ -16,8 +16,7 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef MAP_H
-#define MAP_H
+#pragma once
 
 #include "key_frame.h"
 #include "map_point.h"
@@ -152,4 +151,3 @@ class map
 
 } // namespace zenslam
 
-#endif // MAP_H

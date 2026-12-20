@@ -16,8 +16,7 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef SIM3_SOLVER_H
-#define SIM3_SOLVER_H
+#pragma once
 
 #include "key_frame.h"
 
@@ -127,4 +126,3 @@ class sim3_solver
 
 } // namespace zenslam
 
-#endif // SIM3_SOLVER_H

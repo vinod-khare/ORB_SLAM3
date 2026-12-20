@@ -16,8 +16,7 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef KEY_FRAME_DATABASE_H
-#define KEY_FRAME_DATABASE_H
+#pragma once
 
 #include "key_frame.h"
 #include "frame.h"
@@ -72,4 +71,3 @@ class key_frame_database
 
 } // namespace zenslam
 
-#endif
