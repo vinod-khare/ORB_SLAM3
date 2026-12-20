@@ -301,7 +301,6 @@ The checked-in [`TUM-VI.yaml`](../config/TUM-VI.yaml) expects a TUM-VI sequence 
 
 ```sh
 ./.build/Release/orbslam3_app/orbslam3_app \
-  --vocab vocab/ORBvoc.dbow3 \
   --settings config/TUM-VI.yaml \
   --slam-type stereo \
   --output-folder output/corridor \
@@ -332,7 +331,7 @@ Paths in `data.root`, `data.left`, `data.right`, and `data.imu` are resolved rel
 
 | Option                                                     | Description                                                                                                                                                                    |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--vocab`, `--settings`                                    | Required compressed DBoW3 vocabulary and settings YAML paths; the vocabulary must match the selected descriptor. These may also be supplied as the first two positional arguments. |
+| `--vocab`, `--settings`                                    | Settings YAML path is required; `--vocab` optionally overrides `vocabulary.path` in YAML. The vocabulary must match the selected descriptor. Both paths may also be supplied as the first two positional arguments. |
 | `--slam-type`                                              | `mono` (default), `mono-inertial`, `stereo`, or `stereo-inertial`.                                                                                                             |
 | `--data.root`, `--data.left`, `--data.right`, `--data.imu` | Dataset root and sensor data paths; command-line values override corresponding YAML values.                                                                                    |
 | `--frames-skip N`                                          | Skip the first N image frames.                                                                                                                                                 |
@@ -378,6 +377,8 @@ dbow_version: 3
 Only integer values `2` and `3` are accepted; the command line overrides YAML.
 Both backends use the same compressed DBoW3 binary vocabulary format
 (`vocab/ORBvoc.dbow3`) and the selected tracking descriptor for place recognition.
+Set `vocabulary.path` in the settings YAML to choose the vocabulary; relative paths
+are resolved from the YAML file's directory. `--vocab` overrides this value.
 The vocabulary must be trained for the selected descriptor type and settings;
 the shipped ORB vocabulary therefore requires the default ORB descriptor.
 Binary (`CV_8U`) and floating-point (`CV_32F`) descriptor vocabularies are

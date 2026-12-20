@@ -37,12 +37,22 @@ struct logging_settings
         std::filesystem::remove(directory);
     }
 
-    command_line_options parse(const std::string &yaml, const std::vector<std::string> &extra = {}) const
+    command_line_options parse(const std::string &yaml, const std::vector<std::string> &extra = {}, bool use_positional_vocabulary = true) const
     {
         std::ofstream(path) << "%YAML:1.0\n---\nViewer.KeyFrameSize: 0.05\nViewer.KeyFrameLineWidth: 1.0\nViewer.GraphLineWidth: 1.0\nViewer.PointSize: 2.0\n"
                                "Viewer.CameraSize: 0.08\nViewer.CameraLineWidth: 3.0\nViewer.ViewpointX: 0.0\nViewer.ViewpointY: -0.7\nViewer.ViewpointZ: -1.8\nViewer.ViewpointF: 500.0\n"
                             << yaml;
-        std::vector<std::string> arguments{"orbslam3_app", "vocab.txt", path.string()};
+        std::vector<std::string> arguments{"orbslam3_app"};
+        if (use_positional_vocabulary)
+        {
+            arguments.emplace_back("vocab.txt");
+            arguments.emplace_back(path.string());
+        }
+        else
+        {
+            arguments.emplace_back("--settings");
+            arguments.emplace_back(path.string());
+        }
         arguments.insert(arguments.end(), extra.begin(), extra.end());
         std::vector<char *> argv;
         for (auto &argument : arguments)
@@ -331,6 +341,20 @@ TEST_CASE("DBoW version supports defaults, YAML, CLI precedence and validation",
     REQUIRE_THROWS(settings.parse("dbow_version: null\n"));
     REQUIRE_THROWS(settings.parse("dbow_version: 2.5\n"));
     REQUIRE(settings.parse("other: value\n", {"--dbow_version", "invalid"}).exit_code == 1);
+}
+
+TEST_CASE("Vocabulary path supports YAML, CLI overrides and settings-relative paths", "[vocabulary]")
+{
+    const logging_settings file;
+    const auto             yaml = file.parse("vocabulary:\n  path: ../vocab/ORBvoc.dbow3\n", {}, false);
+    REQUIRE(yaml.vocab_path == (file.directory / "../vocab/ORBvoc.dbow3").lexically_normal().string());
+
+    const auto cli = file.parse("vocabulary:\n  path: ../vocab/ORBvoc.dbow3\n", {"--vocab", "custom.dbow3"}, false);
+    REQUIRE(cli.vocab_path == "custom.dbow3");
+    REQUIRE(file.parse("vocabulary: {}\n", {"--vocab=custom.dbow3"}, false).vocab_path == "custom.dbow3");
+
+    REQUIRE_THROWS_WITH(file.parse("other: value\n", {}, false), "vocabulary.path or --vocab is required");
+    REQUIRE_THROWS(file.parse("vocabulary: {path: []}\n", {}, false));
 }
 
 TEST_CASE("Optical-flow option supports command-line enable and disable", "[tracking]")

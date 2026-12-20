@@ -82,7 +82,8 @@ template <typename VALUE_T> VALUE_T read_option(const po::variables_map &values,
 command_line_options::command_line_options(int argc, char **argv)
 {
     po::options_description description("ORB-SLAM3 TUM-VI Example - Monocular / Stereo Modes\n\nUsage options");
-    description.add_options()("help,h", "Show this help message")("vocab,v", po::value<std::string>()->required(), "Path to compressed binary ORB vocabulary (.dbow3)")(
+    description.add_options()("help,h",
+                              "Show this help message")("vocab,v", po::value<std::string>(), "Path to compressed binary vocabulary (.dbow3); overrides vocabulary.path in settings YAML")(
         "settings,s", po::value<std::string>()->required(), "Path to settings YAML file")("data.root", po::value<std::string>(), "Dataset root folder")(
         "data.left", po::value<std::string>(), "Left image folder, absolute or relative to data.root")(
         "data.right", po::value<std::string>(), "Right image folder, absolute or relative to data.root")(
@@ -122,6 +123,7 @@ command_line_options::command_line_options(int argc, char **argv)
             std::ostringstream help_output;
             help_output << description << "\nExample:\n"
                         << "  " << argv[0] << " vocab.txt settings.yaml\n"
+                        << "  " << argv[0] << " --settings settings.yaml (uses vocabulary.path from YAML)\n"
                         << "  " << argv[0] << " --vocab vocab.txt --settings settings.yaml --data.root dataset --data.left cam0/data\n";
             spdlog::info("{}", help_output.str());
             exit_code = 0;
@@ -134,17 +136,25 @@ command_line_options::command_line_options(int argc, char **argv)
     {
         std::ostringstream error_output;
         error_output << "ERROR: " << error.what() << "\n\n"
-                     << "Usage: " << argv[0] << " VOCABULARY_FILE SETTINGS_FILE [OPTIONS]\n\n"
+                     << "Usage: " << argv[0] << " VOCABULARY_FILE SETTINGS_FILE [OPTIONS]\n"
+                     << "   or: " << argv[0] << " --settings SETTINGS_FILE [--vocab VOCABULARY_FILE] [OPTIONS]\n\n"
                      << description;
         spdlog::error("{}", error_output.str());
         exit_code = 1;
         return;
     }
 
-    vocab_path    = values["vocab"].as<std::string>();
     settings_path = values["settings"].as<std::string>();
 
     const auto settings = load_settings(settings_path);
+    const auto settings_directory = std::filesystem::absolute(settings_path).parent_path();
+    const auto vocabulary_value   = read_option(values, settings, "vocab", std::string{}, "vocabulary.path");
+    if (vocabulary_value.empty())
+    {
+        throw std::runtime_error("vocabulary.path or --vocab is required");
+    }
+    vocab_path = values.count("vocab") ? vocabulary_value : (settings_directory / vocabulary_value).lexically_normal().string();
+
     for (const auto *section : {"ground_truth", "camera_trajectory", "logging"})
     {
         if (const auto node = settings[section]; node && !node.IsMap())
@@ -187,7 +197,6 @@ command_line_options::command_line_options(int argc, char **argv)
     }
     viewer.logging_pattern = read_option(values, settings, "logging.pattern", viewer.logging_pattern);
 
-    const auto settings_directory = std::filesystem::absolute(settings_path).parent_path();
     const auto root_value         = read_option(values, settings, "data.root", std::string{});
     const auto root      = root_value.empty() ? settings_directory : ((values.count("data.root") ? std::filesystem::current_path() : settings_directory) / root_value).lexically_normal();
     const auto read_path = [&](const std::string &key)

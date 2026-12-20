@@ -32,6 +32,10 @@ Camera.RGB: 1
 #--------------------------------------------------------------------------------------------
 # Feature Parameters
 #--------------------------------------------------------------------------------------------
+# Compressed binary vocabulary; YAML paths are relative to this settings file.
+vocabulary:
+  path: "../vocab/ORBvoc.dbow3"
+
 # Place-recognition backend: 2 (DBoW2) or 3 (DBoW3); CLI --dbow_version overrides this.
 dbow_version: 3
 
@@ -44,8 +48,7 @@ keypoint:
     n_levels: 8
     initial_threshold: 20
     minimum_threshold: 7
-  # ORB, SIFT, BRISK; independent of the keypoint detector.
-  # SIFT requires vocab/TUMVI_SIFT.dbow3 (used by run.sh), not vocab/ORBvoc.dbow3.
+  # ORB, SIFT, BRISK; independent of the keypoint detector and must match vocabulary.path.
   descriptor:
     type: "ORB"
 
