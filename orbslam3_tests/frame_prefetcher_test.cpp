@@ -23,8 +23,8 @@ struct image_sequence
         for (auto index = 0; index < 8; ++index)
         {
             const auto filename = std::to_string(1000000000LL + index * 50000000LL) + ".png";
-            cv::Mat           image(64, 64, CV_8UC3);
-            cv::RNG           random(100 + index);
+            cv::Mat    image(64, 64, CV_8UC3);
+            cv::RNG    random(100 + index);
             random.fill(image, cv::RNG::UNIFORM, 0, 256);
             cv::Mat right_image;
             cv::flip(image, right_image, 1);
@@ -90,10 +90,10 @@ TEST_CASE("Folder reader rejects malformed and non-finite IMU values")
 
 TEST_CASE("Folder reader reports image decoding failures")
 {
-    const auto            stereo = GENERATE(false, true);
-    const image_sequence  sequence;
-    folder_reader         reader(sequence.settings(stereo, false));
-    constexpr std::string filename = "1000000000.png";
+    const auto           stereo = GENERATE(false, true);
+    const image_sequence sequence;
+    folder_reader        reader(sequence.settings(stereo, false));
+    const std::string    filename = "1000000000.png";
     std::filesystem::remove(sequence.directory / (stereo ? "right" : "left") / filename);
 
     if (stereo)
@@ -109,12 +109,12 @@ TEST_CASE("Folder reader reports image decoding failures")
 
 TEST_CASE("Prefetch preserves frame order, preprocessing and IMU associations")
 {
-    const auto stereo                  = GENERATE(false, true);
-    const auto inertial                = GENERATE(false, true);
-    const auto image_scale             = GENERATE(1.f, 0.5f);
-    const auto sampled                 = GENERATE(false, true);
-    const auto different_right_size    = GENERATE(false, true);
-    const auto precompute_optical_flow = GENERATE(false, true);
+    const auto           stereo                  = GENERATE(false, true);
+    const auto           inertial                = GENERATE(false, true);
+    const auto           image_scale             = GENERATE(1.f, 0.5f);
+    const auto           sampled                 = GENERATE(false, true);
+    const auto           different_right_size    = GENERATE(false, true);
+    const auto           precompute_optical_flow = GENERATE(false, true);
     const image_sequence sequence(different_right_size);
     auto                 settings = sequence.settings(stereo, inertial);
     if (sampled)
@@ -201,7 +201,7 @@ TEST_CASE("Prefetch preserves frame order, preprocessing and IMU associations")
 
 TEST_CASE("Prefetch propagates decoding errors after preceding frames")
 {
-    const auto right_failure = GENERATE(false, true);
+    const auto           right_failure = GENERATE(false, true);
     const image_sequence sequence;
     folder_reader        reader(sequence.settings(true, false));
     std::filesystem::remove(sequence.directory / (right_failure ? "right" : "left") / "1100000000.png");
@@ -213,7 +213,7 @@ TEST_CASE("Prefetch propagates decoding errors after preceding frames")
 
 TEST_CASE("Prefetch propagates preprocessing errors and stops both workers")
 {
-    const auto stereo = GENERATE(false, true);
+    const auto           stereo = GENERATE(false, true);
     const image_sequence sequence;
     folder_reader        reader(sequence.settings(stereo, false));
     frame_prefetcher     prefetch(reader, stereo, false, 0.f);
@@ -222,7 +222,7 @@ TEST_CASE("Prefetch propagates preprocessing errors and stops both workers")
 
 TEST_CASE("Prefetch joins its worker when the consumer stops early")
 {
-    const auto stereo = GENERATE(false, true);
+    const auto           stereo = GENERATE(false, true);
     const image_sequence sequence;
     for (auto iteration = 0; iteration < 16; ++iteration)
     {

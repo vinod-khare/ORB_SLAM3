@@ -30,7 +30,7 @@ using namespace std;
 namespace zenslam
 {
 
-key_frame_database::key_frame_database(const place_vocabulary &voc) : vocabulary(&voc) { inverted_file.resize(voc.size()); }
+key_frame_database::key_frame_database(const place_vocabulary &voc) : vocabulary(voc) {}
 
 void key_frame_database::add(key_frame *pKF)
 {
@@ -65,8 +65,8 @@ void key_frame_database::erase(key_frame *pKF)
 
 void key_frame_database::clear()
 {
+    unique_lock<mutex> lock(database_mutex);
     inverted_file.clear();
-    inverted_file.resize(vocabulary->size());
 }
 
 void key_frame_database::clear_map(const map *pMap)
@@ -77,7 +77,7 @@ void key_frame_database::clear_map(const map *pMap)
     for (auto vit = inverted_file.begin(), vend = inverted_file.end(); vit != vend; vit++)
     {
         // List of keyframes that share the word
-        auto& lKFs = *vit;
+        auto &lKFs = vit->second;
 
         for (auto lit = lKFs.begin(), lend = lKFs.end(); lit != lend;)
         {
@@ -159,7 +159,7 @@ vector<key_frame *> key_frame_database::detect_loop_candidates(key_frame *pKF, f
         {
             nscores++;
 
-            float si = vocabulary->score(pKF->bow_vector, pKFi->bow_vector);
+            float si = vocabulary.score(pKF->bow_vector, pKFi->bow_vector);
 
             pKFi->loop_score = si;
             if (si >= minScore)
@@ -309,7 +309,7 @@ void key_frame_database::detect_candidates(key_frame *pKF, float minScore, vecto
             {
                 nscores++;
 
-                float si = vocabulary->score(pKF->bow_vector, pKFi->bow_vector);
+                float si = vocabulary.score(pKF->bow_vector, pKFi->bow_vector);
 
                 pKFi->loop_score = si;
                 if (si >= minScore)
@@ -402,7 +402,7 @@ void key_frame_database::detect_candidates(key_frame *pKF, float minScore, vecto
             {
                 nscores++;
 
-                float si = vocabulary->score(pKF->bow_vector, pKFi->bow_vector);
+                float si = vocabulary.score(pKF->bow_vector, pKFi->bow_vector);
 
                 pKFi->merge_score = si;
                 if (si >= minScore)
@@ -547,7 +547,7 @@ void key_frame_database::detect_best_candidates(key_frame *pKF, vector<key_frame
         if (pKFi->place_recognition_words > minCommonWords)
         {
             nscores++;
-            float si                     = vocabulary->score(pKF->bow_vector, pKFi->bow_vector);
+            float si                      = vocabulary.score(pKF->bow_vector, pKFi->bow_vector);
             pKFi->place_recognition_score = si;
             lScoreAndMatch.push_back(make_pair(si, pKFi));
         }
@@ -683,7 +683,7 @@ void key_frame_database::detect_n_best_candidates(key_frame *pKF, vector<key_fra
         if (pKFi->place_recognition_words > minCommonWords)
         {
             nscores++;
-            float si                     = vocabulary->score(pKF->bow_vector, pKFi->bow_vector);
+            float si                      = vocabulary.score(pKF->bow_vector, pKFi->bow_vector);
             pKFi->place_recognition_score = si;
             lScoreAndMatch.push_back(make_pair(si, pKFi));
         }
@@ -814,7 +814,7 @@ vector<key_frame *> key_frame_database::detect_relocalization_candidates(frame *
         if (pKFi->relocalization_words > minCommonWords)
         {
             nscores++;
-            float si          = vocabulary->score(F->bow_vector, pKFi->bow_vector);
+            float si                   = vocabulary.score(F->bow_vector, pKFi->bow_vector);
             pKFi->relocalization_score = si;
             lScoreAndMatch.push_back(make_pair(si, pKFi));
         }

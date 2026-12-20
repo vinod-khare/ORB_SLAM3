@@ -34,7 +34,7 @@ Camera.RGB: 1
 #--------------------------------------------------------------------------------------------
 # Compressed binary vocabulary; YAML paths are relative to this settings file.
 vocabulary:
-  path: "../vocab/ORBvoc.dbow3"
+  path: "../vocab/TUMVI_ORB.fbow"
 
 # Place-recognition backend: 2 (DBoW2), 3 (DBoW3) or 4 (FBOW); CLI --dbow_version overrides this.
 dbow_version: 4

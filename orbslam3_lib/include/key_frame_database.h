@@ -18,13 +18,14 @@
 
 #pragma once
 
-#include "key_frame.h"
 #include "frame.h"
+#include "key_frame.h"
 #include "map.h"
 #include "place_vocabulary.h"
 
 #include <list>
 #include <mutex>
+#include <unordered_map>
 #include <vector>
 
 namespace zenslam
@@ -37,7 +38,6 @@ class map;
 class key_frame_database
 {
   public:
-    key_frame_database() {}
     key_frame_database(const place_vocabulary &voc);
 
     void add(key_frame *pKF);
@@ -60,10 +60,10 @@ class key_frame_database
 
   protected:
     // Associated vocabulary
-    const place_vocabulary *vocabulary;
+    const place_vocabulary &vocabulary;
 
     // Inverted file
-    std::vector<list<key_frame *>> inverted_file;
+    std::unordered_map<unsigned int, list<key_frame *>> inverted_file;
 
     // Mutex
     std::mutex database_mutex;
