@@ -36,8 +36,8 @@ Camera.RGB: 1
 vocabulary:
   path: "../vocab/ORBvoc.dbow3"
 
-# Place-recognition backend: 2 (DBoW2) or 3 (DBoW3); CLI --dbow_version overrides this.
-dbow_version: 3
+# Place-recognition backend: 2 (DBoW2), 3 (DBoW3) or 4 (FBOW); CLI --dbow_version overrides this.
+dbow_version: 4
 
 keypoint:
   # FAST, AGAST, GFTT, ORB, BRISK, SIFT, AKAZE

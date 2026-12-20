@@ -101,7 +101,7 @@ command_line_options::command_line_options(int argc, char **argv)
         "keypoint.descriptor.type", po::value<std::string>(), "Keypoint descriptor (orb, sift, brisk, brief, freak, latch, beblid, teblid, daisy, vgg, boostdesc, surf)")(
         "tracking.matcher", po::value<std::string>(), "Descriptor matcher (brute_force, flann)")(
         "tracking.use_optical_flow", po::value<bool>()->implicit_value(true), "Enable or disable flow-first tracking")(
-        "dbow_version", po::value<int>(), "Place recognition backend: 2 or 3 (overrides YAML; default: 2)")(
+        "dbow_version", po::value<int>(), "Place recognition backend: 2 (DBoW2), 3 (DBoW3) or 4 (FBOW; overrides YAML; default: 2)")(
         "logging.pattern", po::value<std::string>(), "spdlog output pattern; overrides logging.pattern in YAML (default: %+, spdlog default)")(
         "logging.level", po::value<std::string>(), "spdlog level: trace, debug, info, warning, error, critical, off (overrides YAML; default: info)")(
         "ground_truth.path", po::value<std::string>(), "Ground-truth trajectory file (TUM text or EuRoC/TUM-VI CSV)")(
@@ -171,9 +171,9 @@ command_line_options::command_line_options(int argc, char **argv)
 
     overrides.dbow_version = read_option(values, settings, "dbow_version", 2);
 
-    if (*overrides.dbow_version != 2 && *overrides.dbow_version != 3)
+    if (*overrides.dbow_version != 2 && *overrides.dbow_version != 3 && *overrides.dbow_version != 4)
     {
-        throw std::runtime_error("dbow_version must be 2 or 3");
+        throw std::runtime_error("dbow_version must be 2, 3 or 4");
     }
 
     viewer.ground_truth_path = read_option(values, settings, "ground_truth.path", viewer.ground_truth_path);

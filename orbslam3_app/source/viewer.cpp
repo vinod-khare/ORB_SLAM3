@@ -305,7 +305,8 @@ void viewer::run()
                 if (ImGui::Combo("DBoW version",
                                  &dbow_selection,
                                  "2\0"
-                                 "3\0"))
+                                 "3\0"
+                                 "4\0"))
                 {
                     _dbow_error   = false;
                     _dbow_version = dbow_selection + 2;

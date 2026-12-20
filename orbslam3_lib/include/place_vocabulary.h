@@ -18,6 +18,7 @@ namespace zenslam
 {
 class dbow2_vocabulary;
 class dbow3_vocabulary;
+class fbow_vocabulary;
 
 /** Runtime-selectable place recognition with stable DBoW2 vector/atlas types. */
 class place_vocabulary
@@ -41,5 +42,6 @@ class place_vocabulary
     mutable std::shared_mutex         _mutex;
     std::unique_ptr<dbow2_vocabulary> _dbow2;
     std::unique_ptr<dbow3_vocabulary> _dbow3;
+    std::unique_ptr<fbow_vocabulary>  _fbow;
 };
 } // namespace zenslam

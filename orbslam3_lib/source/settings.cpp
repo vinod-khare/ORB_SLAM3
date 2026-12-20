@@ -559,14 +559,20 @@ void settings::read_features(cv::FileStorage &fSettings, const std::string &conf
         _loop_closing_enabled = loop_closing.as<int>() != 0;
     }
     _dbow_version = overrides.dbow_version ? *overrides.dbow_version : root["dbow_version"] ? root["dbow_version"].as<int>() : 2;
-    if (_dbow_version != 2 && _dbow_version != 3)
+    if (_dbow_version != 2 && _dbow_version != 3 && _dbow_version != 4)
     {
-        throw std::runtime_error("dbow_version must be 2 or 3");
+        throw std::runtime_error("dbow_version must be 2, 3 or 4");
     }
 #if !ORB_SLAM3_HAS_DBOW3
     if (_dbow_version == 3)
     {
         throw std::runtime_error("Code not compiled with DBoW3");
+    }
+#endif
+#if !ORB_SLAM3_HAS_FBOW
+    if (_dbow_version == 4)
+    {
+        throw std::runtime_error("Code not compiled with FBOW");
     }
 #endif
     const auto keypoint = root["keypoint"];

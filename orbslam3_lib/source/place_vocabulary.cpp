@@ -18,6 +18,7 @@
 
 #include "dbow2_vocabulary.h"
 #include "dbow3_vocabulary.h"
+#include "fbow_vocabulary.h"
 
 #include <algorithm>
 #include <mutex>
@@ -34,9 +35,9 @@ place_vocabulary::~place_vocabulary() = default;
 
 void place_vocabulary::set_version(int dbow_version)
 {
-    if (dbow_version != 2 && dbow_version != 3)
+    if (dbow_version != 2 && dbow_version != 3 && dbow_version != 4)
     {
-        throw std::invalid_argument("dbow_version must be 2 or 3");
+        throw std::invalid_argument("dbow_version must be 2, 3 or 4");
     }
 
     const std::unique_lock lock(_mutex);
@@ -51,17 +52,26 @@ void place_vocabulary::set_version(int dbow_version)
         auto vocabulary = std::make_unique<dbow2_vocabulary>(_filename);
         _dbow2          = std::move(vocabulary);
         _dbow3.reset();
+        _fbow.reset();
     }
-    else
+    else if (dbow_version == 3)
     {
         auto vocabulary = std::make_unique<dbow3_vocabulary>(_filename);
         _dbow3          = std::move(vocabulary);
         _dbow2.reset();
+        _fbow.reset();
+    }
+    else
+    {
+        auto vocabulary = std::make_unique<fbow_vocabulary>(_filename);
+        _fbow           = std::move(vocabulary);
+        _dbow2.reset();
+        _dbow3.reset();
     }
 
     _version = dbow_version;
 
-    spdlog::info("Place recognition: DBoW{}", _version);
+    spdlog::info("Place recognition: {}", _version == 2 ? "DBoW2" : _version == 3 ? "DBoW3" : "FBOW");
 }
 
 int place_vocabulary::version() const
@@ -73,27 +83,27 @@ int place_vocabulary::version() const
 unsigned int place_vocabulary::size() const
 {
     const std::shared_lock lock(_mutex);
-    return _version == 2 ? _dbow2->size() : _dbow3->size();
+    return _version == 2 ? _dbow2->size() : _version == 3 ? _dbow3->size() : _fbow->size();
 }
 
 int place_vocabulary::descriptor_type() const
 {
     const std::shared_lock lock(_mutex);
-    return _version == 2 ? _dbow2->descriptor_type() : _dbow3->descriptor_type();
+    return _version == 2 ? _dbow2->descriptor_type() : _version == 3 ? _dbow3->descriptor_type() : _fbow->descriptor_type();
 }
 
 int place_vocabulary::descriptor_size() const
 {
     const std::shared_lock lock(_mutex);
-    return _version == 2 ? _dbow2->descriptor_size() : _dbow3->descriptor_size();
+    return _version == 2 ? _dbow2->descriptor_size() : _version == 3 ? _dbow3->descriptor_size() : _fbow->descriptor_size();
 }
 
 void place_vocabulary::transform(const std::vector<cv::Mat> &features, DBoW2::BowVector &bow, DBoW2::FeatureVector &nodes, int levels_up) const
 {
     const std::shared_lock lock(_mutex);
-    const auto expected_type = _version == 2 ? _dbow2->descriptor_type() : _dbow3->descriptor_type();
-    const auto expected_size = _version == 2 ? _dbow2->descriptor_size() : _dbow3->descriptor_size();
-    const auto depth         = _version == 2 ? _dbow2->getDepthLevels() : _dbow3->parameters()[1];
+    const auto             expected_type = _version == 2 ? _dbow2->descriptor_type() : _version == 3 ? _dbow3->descriptor_type() : _fbow->descriptor_type();
+    const auto             expected_size = _version == 2 ? _dbow2->descriptor_size() : _version == 3 ? _dbow3->descriptor_size() : _fbow->descriptor_size();
+    const auto             depth         = _version == 2 ? _dbow2->getDepthLevels() : _version == 3 ? _dbow3->parameters()[1] : _fbow->depth();
     // Keep matching nodes below the root for vocabularies shallower than ORB's six levels.
     levels_up = std::min(levels_up, std::max(0, depth - 2));
     bow.clear();
@@ -110,15 +120,19 @@ void place_vocabulary::transform(const std::vector<cv::Mat> &features, DBoW2::Bo
     {
         _dbow2->transform(features, bow, nodes, levels_up);
     }
-    else
+    else if (_version == 3)
     {
         _dbow3->transform(features, bow, nodes, levels_up);
+    }
+    else
+    {
+        _fbow->transform(features, bow, nodes, levels_up);
     }
 }
 
 double place_vocabulary::score(const DBoW2::BowVector &left, const DBoW2::BowVector &right) const
 {
     const std::shared_lock lock(_mutex);
-    return _version == 2 ? _dbow2->score(left, right) : _dbow3->score(left, right);
+    return _version == 2 ? _dbow2->score(left, right) : _version == 3 ? _dbow3->score(left, right) : _fbow->score(left, right);
 }
 } // namespace zenslam

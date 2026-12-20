@@ -4,6 +4,7 @@ project(ORB_SLAM3 LANGUAGES C CXX)
 
 find_package(DBoW2 CONFIG REQUIRED)
 find_package(DBow3 CONFIG QUIET)
+find_package(fbow CONFIG QUIET)
 find_package(Eigen3 CONFIG REQUIRED)
 find_package(OpenCV CONFIG REQUIRED COMPONENTS core imgproc features2d calib3d imgcodecs video xfeatures2d)
 find_package(Sophus CONFIG REQUIRED)
@@ -29,6 +30,7 @@ add_library(ORB_SLAM3 SHARED
         source/place_vocabulary.cpp
         source/dbow2_vocabulary.cpp
         source/dbow3_vocabulary.cpp
+        source/fbow_vocabulary.cpp
         source/system.cpp
         source/tracking.cpp
         source/local_mapping.cpp
@@ -89,6 +91,14 @@ if(DBow3_FOUND)
 else()
         target_compile_definitions(ORB_SLAM3 PUBLIC ORB_SLAM3_HAS_DBOW3=0)
         message(STATUS "DBoW3 not found: building with DBoW2 only")
+endif()
+
+if(fbow_FOUND)
+        target_link_libraries(ORB_SLAM3 PUBLIC fbow::fbow)
+        target_compile_definitions(ORB_SLAM3 PUBLIC ORB_SLAM3_HAS_FBOW=1)
+else()
+        target_compile_definitions(ORB_SLAM3 PUBLIC ORB_SLAM3_HAS_FBOW=0)
+        message(STATUS "FBOW not found: building without FBOW")
 endif()
 
 target_link_libraries(ORB_SLAM3 PRIVATE yaml-cpp::yaml-cpp magic_enum::magic_enum Microsoft.GSL::GSL spdlog::spdlog)
