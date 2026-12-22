@@ -729,7 +729,7 @@ void key_frame::set_bad_flag()
     }
 
     owner_map->erase_key_frame(this);
-    database->erase(this);
+    database->erase(*this);
 }
 
 bool key_frame::is_bad()

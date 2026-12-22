@@ -32,29 +32,29 @@ namespace zenslam
 
 key_frame_database::key_frame_database(const place_vocabulary &voc) : vocabulary(voc) {}
 
-void key_frame_database::add(key_frame *pKF)
+void key_frame_database::add(key_frame &candidate)
 {
     unique_lock<mutex> lock(database_mutex);
 
-    for (DBoW2::BowVector::const_iterator vit = pKF->bow_vector.begin(), vend = pKF->bow_vector.end(); vit != vend; vit++)
+    for (DBoW2::BowVector::const_iterator vit = candidate.bow_vector.begin(), vend = candidate.bow_vector.end(); vit != vend; vit++)
     {
-        inverted_file[vit->first].push_back(pKF);
+        inverted_file[vit->first].push_back(&candidate);
     }
 }
 
-void key_frame_database::erase(key_frame *pKF)
+void key_frame_database::erase(key_frame &candidate)
 {
     unique_lock<mutex> lock(database_mutex);
 
     // Erase elements in the Inverse File for the entry
-    for (DBoW2::BowVector::const_iterator vit = pKF->bow_vector.begin(), vend = pKF->bow_vector.end(); vit != vend; vit++)
+    for (DBoW2::BowVector::const_iterator vit = candidate.bow_vector.begin(), vend = candidate.bow_vector.end(); vit != vend; vit++)
     {
         // List of keyframes that share the word
         auto& lKFs = inverted_file[vit->first];
 
         for (auto lit = lKFs.begin(), lend = lKFs.end(); lit != lend; lit++)
         {
-            if (pKF == *lit)
+            if (&candidate == *lit)
             {
                 lKFs.erase(lit);
                 break;
@@ -69,7 +69,7 @@ void key_frame_database::clear()
     inverted_file.clear();
 }
 
-void key_frame_database::clear_map(const map *pMap)
+void key_frame_database::clear_map(const map &target_map)
 {
     unique_lock<mutex> lock(database_mutex);
 
@@ -82,7 +82,7 @@ void key_frame_database::clear_map(const map *pMap)
         for (auto lit = lKFs.begin(), lend = lKFs.end(); lit != lend;)
         {
             const auto pKFi = *lit;
-            if (pMap == pKFi->get_map())
+            if (&target_map == pKFi->get_map())
             {
                 lit = lKFs.erase(lit);
                 // Dont delete the KF because the class Map clean all the KF when it is destroyed
@@ -95,9 +95,9 @@ void key_frame_database::clear_map(const map *pMap)
     }
 }
 
-vector<key_frame *> key_frame_database::detect_loop_candidates(key_frame *pKF, float minScore)
+vector<reference_wrapper<key_frame>> key_frame_database::detect_loop_candidates(key_frame &query_key_frame, float min_score)
 {
-    auto spConnectedKeyFrames = pKF->get_connected_key_frames();
+    auto connected_key_frames = query_key_frame.get_connected_key_frames();
     list<key_frame *> lKFsSharingWords;
 
     // Search all keyframes that share a word with current keyframes
@@ -105,21 +105,21 @@ vector<key_frame *> key_frame_database::detect_loop_candidates(key_frame *pKF, f
     {
         unique_lock<mutex> lock(database_mutex);
 
-        for (DBoW2::BowVector::const_iterator vit = pKF->bow_vector.begin(), vend = pKF->bow_vector.end(); vit != vend; vit++)
+        for (DBoW2::BowVector::const_iterator vit = query_key_frame.bow_vector.begin(), vend = query_key_frame.bow_vector.end(); vit != vend; vit++)
         {
             auto& lKFs = inverted_file[vit->first];
 
             for (auto lit = lKFs.begin(), lend = lKFs.end(); lit != lend; lit++)
             {
                 auto pKFi = *lit;
-                if (pKFi->get_map() == pKF->get_map()) // For consider a loop candidate it a candidate it must be in the same map
+                if (pKFi->get_map() == query_key_frame.get_map()) // For consider a loop candidate it a candidate it must be in the same map
                 {
-                    if (pKFi->loop_query_id != pKF->id)
+                    if (pKFi->loop_query_id != query_key_frame.id)
                     {
                         pKFi->loop_common_words = 0;
-                        if (!spConnectedKeyFrames.count(pKFi))
+                        if (!connected_key_frames.count(pKFi))
                         {
-                            pKFi->loop_query_id = pKF->id;
+                            pKFi->loop_query_id = query_key_frame.id;
                             lKFsSharingWords.push_back(pKFi);
                         }
                     }
@@ -131,7 +131,7 @@ vector<key_frame *> key_frame_database::detect_loop_candidates(key_frame *pKF, f
 
     if (lKFsSharingWords.empty())
     {
-        return vector<key_frame *>();
+        return {};
     }
 
     list<pair<float, key_frame *>> lScoreAndMatch;
@@ -159,10 +159,10 @@ vector<key_frame *> key_frame_database::detect_loop_candidates(key_frame *pKF, f
         {
             nscores++;
 
-            float si = vocabulary.score(pKF->bow_vector, pKFi->bow_vector);
+            float si = vocabulary.score(query_key_frame.bow_vector, pKFi->bow_vector);
 
             pKFi->loop_score = si;
-            if (si >= minScore)
+            if (si >= min_score)
             {
                 lScoreAndMatch.push_back(make_pair(si, pKFi));
             }
@@ -171,11 +171,11 @@ vector<key_frame *> key_frame_database::detect_loop_candidates(key_frame *pKF, f
 
     if (lScoreAndMatch.empty())
     {
-        return vector<key_frame *>();
+        return {};
     }
 
     list<pair<float, key_frame *>> lAccScoreAndMatch;
-    auto bestAccScore = minScore;
+    auto bestAccScore = min_score;
 
     // Lets now accumulate score by covisibility
     for (auto it = lScoreAndMatch.begin(), itend = lScoreAndMatch.end(); it != itend; it++)
@@ -189,7 +189,7 @@ vector<key_frame *> key_frame_database::detect_loop_candidates(key_frame *pKF, f
         for (auto vit = vpNeighs.begin(), vend = vpNeighs.end(); vit != vend; vit++)
         {
             auto pKF2 = *vit;
-            if (pKF2->loop_query_id == pKF->id && pKF2->loop_common_words > minCommonWords)
+            if (pKF2->loop_query_id == query_key_frame.id && pKF2->loop_common_words > minCommonWords)
             {
                 accScore += pKF2->loop_score;
                 if (pKF2->loop_score > bestScore)
@@ -208,31 +208,33 @@ vector<key_frame *> key_frame_database::detect_loop_candidates(key_frame *pKF, f
     }
 
     // Return all those keyframes with a score higher than 0.75*bestScore
-    auto minScoreToRetain = 0.75f * bestAccScore;
+    auto min_score_to_retain = 0.75f * bestAccScore;
 
     set<key_frame *>    spAlreadyAddedKF;
-    vector<key_frame *> vpLoopCandidates;
-    vpLoopCandidates.reserve(lAccScoreAndMatch.size());
+    vector<reference_wrapper<key_frame>> loop_candidates;
+    loop_candidates.reserve(lAccScoreAndMatch.size());
 
     for (auto it = lAccScoreAndMatch.begin(), itend = lAccScoreAndMatch.end(); it != itend; it++)
     {
-        if (it->first > minScoreToRetain)
+        if (it->first > min_score_to_retain)
         {
             auto pKFi = it->second;
             if (!spAlreadyAddedKF.count(pKFi))
             {
-                vpLoopCandidates.push_back(pKFi);
+                loop_candidates.push_back(std::ref(*pKFi));
                 spAlreadyAddedKF.insert(pKFi);
             }
         }
     }
 
-    return vpLoopCandidates;
+    return loop_candidates;
 }
 
-void key_frame_database::detect_candidates(key_frame *pKF, float minScore, vector<key_frame *> &vpLoopCand, vector<key_frame *> &vpMergeCand)
+void key_frame_database::detect_candidates(key_frame &query_key_frame, float min_score,
+                                           vector<reference_wrapper<key_frame>> &loop_candidates,
+                                           vector<reference_wrapper<key_frame>> &merge_candidates)
 {
-    auto spConnectedKeyFrames = pKF->get_connected_key_frames();
+    auto connected_key_frames = query_key_frame.get_connected_key_frames();
     list<key_frame *> lKFsSharingWordsLoop, lKFsSharingWordsMerge;
 
     // Search all keyframes that share a word with current keyframes
@@ -240,21 +242,21 @@ void key_frame_database::detect_candidates(key_frame *pKF, float minScore, vecto
     {
         unique_lock<mutex> lock(database_mutex);
 
-        for (DBoW2::BowVector::const_iterator vit = pKF->bow_vector.begin(), vend = pKF->bow_vector.end(); vit != vend; vit++)
+        for (DBoW2::BowVector::const_iterator vit = query_key_frame.bow_vector.begin(), vend = query_key_frame.bow_vector.end(); vit != vend; vit++)
         {
             auto& lKFs = inverted_file[vit->first];
 
             for (auto lit = lKFs.begin(), lend = lKFs.end(); lit != lend; lit++)
             {
                 auto pKFi = *lit;
-                if (pKFi->get_map() == pKF->get_map()) // For consider a loop candidate it a candidate it must be in the same map
+                if (pKFi->get_map() == query_key_frame.get_map()) // For consider a loop candidate it a candidate it must be in the same map
                 {
-                    if (pKFi->loop_query_id != pKF->id)
+                    if (pKFi->loop_query_id != query_key_frame.id)
                     {
                         pKFi->loop_common_words = 0;
-                        if (!spConnectedKeyFrames.count(pKFi))
+                        if (!connected_key_frames.count(pKFi))
                         {
-                            pKFi->loop_query_id = pKF->id;
+                            pKFi->loop_query_id = query_key_frame.id;
                             lKFsSharingWordsLoop.push_back(pKFi);
                         }
                     }
@@ -262,12 +264,12 @@ void key_frame_database::detect_candidates(key_frame *pKF, float minScore, vecto
                 }
                 else if (!pKFi->get_map()->is_bad())
                 {
-                    if (pKFi->merge_query_id != pKF->id)
+                    if (pKFi->merge_query_id != query_key_frame.id)
                     {
                         pKFi->merge_words = 0;
-                        if (!spConnectedKeyFrames.count(pKFi))
+                        if (!connected_key_frames.count(pKFi))
                         {
-                            pKFi->merge_query_id = pKF->id;
+                            pKFi->merge_query_id = query_key_frame.id;
                             lKFsSharingWordsMerge.push_back(pKFi);
                         }
                     }
@@ -309,10 +311,10 @@ void key_frame_database::detect_candidates(key_frame *pKF, float minScore, vecto
             {
                 nscores++;
 
-                float si = vocabulary.score(pKF->bow_vector, pKFi->bow_vector);
+                float si = vocabulary.score(query_key_frame.bow_vector, pKFi->bow_vector);
 
                 pKFi->loop_score = si;
-                if (si >= minScore)
+                if (si >= min_score)
                 {
                     lScoreAndMatch.push_back(make_pair(si, pKFi));
                 }
@@ -322,7 +324,7 @@ void key_frame_database::detect_candidates(key_frame *pKF, float minScore, vecto
         if (!lScoreAndMatch.empty())
         {
             list<pair<float, key_frame *>> lAccScoreAndMatch;
-            auto bestAccScore = minScore;
+            auto bestAccScore = min_score;
 
             // Lets now accumulate score by covisibility
             for (auto it = lScoreAndMatch.begin(), itend = lScoreAndMatch.end(); it != itend; it++)
@@ -336,7 +338,7 @@ void key_frame_database::detect_candidates(key_frame *pKF, float minScore, vecto
                 for (auto vit = vpNeighs.begin(), vend = vpNeighs.end(); vit != vend; vit++)
                 {
                     auto pKF2 = *vit;
-                    if (pKF2->loop_query_id == pKF->id && pKF2->loop_common_words > minCommonWords)
+                    if (pKF2->loop_query_id == query_key_frame.id && pKF2->loop_common_words > minCommonWords)
                     {
                         accScore += pKF2->loop_score;
                         if (pKF2->loop_score > bestScore)
@@ -358,7 +360,7 @@ void key_frame_database::detect_candidates(key_frame *pKF, float minScore, vecto
             auto minScoreToRetain = 0.75f * bestAccScore;
 
             set<key_frame *> spAlreadyAddedKF;
-            vpLoopCand.reserve(lAccScoreAndMatch.size());
+            loop_candidates.reserve(lAccScoreAndMatch.size());
 
             for (auto it = lAccScoreAndMatch.begin(), itend = lAccScoreAndMatch.end(); it != itend; it++)
             {
@@ -367,7 +369,7 @@ void key_frame_database::detect_candidates(key_frame *pKF, float minScore, vecto
                     auto pKFi = it->second;
                     if (!spAlreadyAddedKF.count(pKFi))
                     {
-                        vpLoopCand.push_back(pKFi);
+                        loop_candidates.push_back(std::ref(*pKFi));
                         spAlreadyAddedKF.insert(pKFi);
                     }
                 }
@@ -402,10 +404,10 @@ void key_frame_database::detect_candidates(key_frame *pKF, float minScore, vecto
             {
                 nscores++;
 
-                float si = vocabulary.score(pKF->bow_vector, pKFi->bow_vector);
+                float si = vocabulary.score(query_key_frame.bow_vector, pKFi->bow_vector);
 
                 pKFi->merge_score = si;
-                if (si >= minScore)
+                if (si >= min_score)
                 {
                     lScoreAndMatch.push_back(make_pair(si, pKFi));
                 }
@@ -415,7 +417,7 @@ void key_frame_database::detect_candidates(key_frame *pKF, float minScore, vecto
         if (!lScoreAndMatch.empty())
         {
             list<pair<float, key_frame *>> lAccScoreAndMatch;
-            auto bestAccScore = minScore;
+            auto bestAccScore = min_score;
 
             // Lets now accumulate score by covisibility
             for (auto it = lScoreAndMatch.begin(), itend = lScoreAndMatch.end(); it != itend; it++)
@@ -429,7 +431,7 @@ void key_frame_database::detect_candidates(key_frame *pKF, float minScore, vecto
                 for (auto vit = vpNeighs.begin(), vend = vpNeighs.end(); vit != vend; vit++)
                 {
                     auto pKF2 = *vit;
-                    if (pKF2->merge_query_id == pKF->id && pKF2->merge_words > minCommonWords)
+                    if (pKF2->merge_query_id == query_key_frame.id && pKF2->merge_words > minCommonWords)
                     {
                         accScore += pKF2->merge_score;
                         if (pKF2->merge_score > bestScore)
@@ -451,7 +453,7 @@ void key_frame_database::detect_candidates(key_frame *pKF, float minScore, vecto
             auto minScoreToRetain = 0.75f * bestAccScore;
 
             set<key_frame *> spAlreadyAddedKF;
-            vpMergeCand.reserve(lAccScoreAndMatch.size());
+            merge_candidates.reserve(lAccScoreAndMatch.size());
 
             for (auto it = lAccScoreAndMatch.begin(), itend = lAccScoreAndMatch.end(); it != itend; it++)
             {
@@ -460,7 +462,7 @@ void key_frame_database::detect_candidates(key_frame *pKF, float minScore, vecto
                     auto pKFi = it->second;
                     if (!spAlreadyAddedKF.count(pKFi))
                     {
-                        vpMergeCand.push_back(pKFi);
+                        merge_candidates.push_back(std::ref(*pKFi));
                         spAlreadyAddedKF.insert(pKFi);
                     }
                 }
@@ -468,7 +470,7 @@ void key_frame_database::detect_candidates(key_frame *pKF, float minScore, vecto
         }
     }
 
-    for (DBoW2::BowVector::const_iterator vit = pKF->bow_vector.begin(), vend = pKF->bow_vector.end(); vit != vend; vit++)
+    for (DBoW2::BowVector::const_iterator vit = query_key_frame.bow_vector.begin(), vend = query_key_frame.bow_vector.end(); vit != vend; vit++)
     {
         auto& lKFs = inverted_file[vit->first];
 
@@ -481,7 +483,8 @@ void key_frame_database::detect_candidates(key_frame *pKF, float minScore, vecto
     }
 }
 
-void key_frame_database::detect_best_candidates(key_frame *pKF, vector<key_frame *> &vpLoopCand, vector<key_frame *> &vpMergeCand, int nMinWords)
+void key_frame_database::detect_best_candidates(key_frame &query_key_frame, vector<reference_wrapper<key_frame>> &loop_candidates,
+                                                 vector<reference_wrapper<key_frame>> &merge_candidates, int min_words)
 {
     list<key_frame *> lKFsSharingWords;
     set<key_frame *>  spConnectedKF;
@@ -490,9 +493,9 @@ void key_frame_database::detect_best_candidates(key_frame *pKF, vector<key_frame
     {
         unique_lock<mutex> lock(database_mutex);
 
-        spConnectedKF = pKF->get_connected_key_frames();
+        spConnectedKF = query_key_frame.get_connected_key_frames();
 
-        for (DBoW2::BowVector::const_iterator vit = pKF->bow_vector.begin(), vend = pKF->bow_vector.end(); vit != vend; vit++)
+        for (DBoW2::BowVector::const_iterator vit = query_key_frame.bow_vector.begin(), vend = query_key_frame.bow_vector.end(); vit != vend; vit++)
         {
             auto& lKFs = inverted_file[vit->first];
 
@@ -503,10 +506,10 @@ void key_frame_database::detect_best_candidates(key_frame *pKF, vector<key_frame
                 {
                     continue;
                 }
-                if (pKFi->place_recognition_query_id != pKF->id)
+                if (pKFi->place_recognition_query_id != query_key_frame.id)
                 {
                     pKFi->place_recognition_words = 0;
-                    pKFi->place_recognition_query_id = pKF->id;
+                    pKFi->place_recognition_query_id = query_key_frame.id;
                     lKFsSharingWords.push_back(pKFi);
                 }
                 pKFi->place_recognition_words++;
@@ -530,9 +533,9 @@ void key_frame_database::detect_best_candidates(key_frame *pKF, vector<key_frame
 
     int minCommonWords = maxCommonWords * 0.8f;
 
-    if (minCommonWords < nMinWords)
+    if (minCommonWords < min_words)
     {
-        minCommonWords = nMinWords;
+        minCommonWords = min_words;
     }
 
     list<pair<float, key_frame *>> lScoreAndMatch;
@@ -547,7 +550,7 @@ void key_frame_database::detect_best_candidates(key_frame *pKF, vector<key_frame
         if (pKFi->place_recognition_words > minCommonWords)
         {
             nscores++;
-            float si                      = vocabulary.score(pKF->bow_vector, pKFi->bow_vector);
+            float si                      = vocabulary.score(query_key_frame.bow_vector, pKFi->bow_vector);
             pKFi->place_recognition_score = si;
             lScoreAndMatch.push_back(make_pair(si, pKFi));
         }
@@ -573,7 +576,7 @@ void key_frame_database::detect_best_candidates(key_frame *pKF, vector<key_frame
         for (auto vit = vpNeighs.begin(), vend = vpNeighs.end(); vit != vend; vit++)
         {
             auto pKF2 = *vit;
-            if (pKF2->place_recognition_query_id != pKF->id)
+            if (pKF2->place_recognition_query_id != query_key_frame.id)
             {
                 continue;
             }
@@ -595,8 +598,8 @@ void key_frame_database::detect_best_candidates(key_frame *pKF, vector<key_frame
     // Return all those keyframes with a score higher than 0.75*bestScore
     auto minScoreToRetain = 0.75f * bestAccScore;
     set<key_frame *> spAlreadyAddedKF;
-    vpLoopCand.reserve(lAccScoreAndMatch.size());
-    vpMergeCand.reserve(lAccScoreAndMatch.size());
+    loop_candidates.reserve(lAccScoreAndMatch.size());
+    merge_candidates.reserve(lAccScoreAndMatch.size());
     for (auto it = lAccScoreAndMatch.begin(), itend = lAccScoreAndMatch.end(); it != itend; it++)
     {
         const auto& si = it->first;
@@ -605,13 +608,13 @@ void key_frame_database::detect_best_candidates(key_frame *pKF, vector<key_frame
             auto pKFi = it->second;
             if (!spAlreadyAddedKF.count(pKFi))
             {
-                if (pKF->get_map() == pKFi->get_map())
+                if (query_key_frame.get_map() == pKFi->get_map())
                 {
-                    vpLoopCand.push_back(pKFi);
+                    loop_candidates.push_back(std::ref(*pKFi));
                 }
                 else
                 {
-                    vpMergeCand.push_back(pKFi);
+                    merge_candidates.push_back(std::ref(*pKFi));
                 }
                 spAlreadyAddedKF.insert(pKFi);
             }
@@ -621,7 +624,8 @@ void key_frame_database::detect_best_candidates(key_frame *pKF, vector<key_frame
 
 bool compFirst(const pair<float, key_frame *> &a, const pair<float, key_frame *> &b) { return a.first > b.first; }
 
-void key_frame_database::detect_n_best_candidates(key_frame *pKF, vector<key_frame *> &vpLoopCand, vector<key_frame *> &vpMergeCand, int nNumCandidates)
+void key_frame_database::detect_n_best_candidates(key_frame &query_key_frame, vector<reference_wrapper<key_frame>> &loop_candidates,
+                                                   vector<reference_wrapper<key_frame>> &merge_candidates, int num_candidates)
 {
     list<key_frame *> lKFsSharingWords;
     set<key_frame *>  spConnectedKF;
@@ -630,9 +634,9 @@ void key_frame_database::detect_n_best_candidates(key_frame *pKF, vector<key_fra
     {
         unique_lock<mutex> lock(database_mutex);
 
-        spConnectedKF = pKF->get_connected_key_frames();
+        spConnectedKF = query_key_frame.get_connected_key_frames();
 
-        for (DBoW2::BowVector::const_iterator vit = pKF->bow_vector.begin(), vend = pKF->bow_vector.end(); vit != vend; vit++)
+        for (DBoW2::BowVector::const_iterator vit = query_key_frame.bow_vector.begin(), vend = query_key_frame.bow_vector.end(); vit != vend; vit++)
         {
             auto& lKFs = inverted_file[vit->first];
 
@@ -640,13 +644,13 @@ void key_frame_database::detect_n_best_candidates(key_frame *pKF, vector<key_fra
             {
                 auto pKFi = *lit;
 
-                if (pKFi->place_recognition_query_id != pKF->id)
+                if (pKFi->place_recognition_query_id != query_key_frame.id)
                 {
                     pKFi->place_recognition_words = 0;
                     if (!spConnectedKF.count(pKFi))
                     {
 
-                        pKFi->place_recognition_query_id = pKF->id;
+                        pKFi->place_recognition_query_id = query_key_frame.id;
                         lKFsSharingWords.push_back(pKFi);
                     }
                 }
@@ -683,7 +687,7 @@ void key_frame_database::detect_n_best_candidates(key_frame *pKF, vector<key_fra
         if (pKFi->place_recognition_words > minCommonWords)
         {
             nscores++;
-            float si                      = vocabulary.score(pKF->bow_vector, pKFi->bow_vector);
+            float si                      = vocabulary.score(query_key_frame.bow_vector, pKFi->bow_vector);
             pKFi->place_recognition_score = si;
             lScoreAndMatch.push_back(make_pair(si, pKFi));
         }
@@ -709,7 +713,7 @@ void key_frame_database::detect_n_best_candidates(key_frame *pKF, vector<key_fra
         for (auto vit = vpNeighs.begin(), vend = vpNeighs.end(); vit != vend; vit++)
         {
             auto pKF2 = *vit;
-            if (pKF2->place_recognition_query_id != pKF->id)
+            if (pKF2->place_recognition_query_id != query_key_frame.id)
             {
                 continue;
             }
@@ -730,12 +734,13 @@ void key_frame_database::detect_n_best_candidates(key_frame *pKF, vector<key_fra
 
     lAccScoreAndMatch.sort(compFirst);
 
-    vpLoopCand.reserve(nNumCandidates);
-    vpMergeCand.reserve(nNumCandidates);
+    loop_candidates.reserve(num_candidates);
+    merge_candidates.reserve(num_candidates);
     set<key_frame *>                         spAlreadyAddedKF;
     auto i  = 0;
     auto it = lAccScoreAndMatch.begin();
-    while (std::cmp_less(i, lAccScoreAndMatch.size()) && (std::cmp_less(vpLoopCand.size(), nNumCandidates) || std::cmp_less(vpMergeCand.size(), nNumCandidates)))
+    while (std::cmp_less(i, lAccScoreAndMatch.size()) &&
+           (std::cmp_less(loop_candidates.size(), num_candidates) || std::cmp_less(merge_candidates.size(), num_candidates)))
     {
         auto pKFi = it->second;
         if (pKFi->is_bad())
@@ -745,13 +750,14 @@ void key_frame_database::detect_n_best_candidates(key_frame *pKF, vector<key_fra
 
         if (!spAlreadyAddedKF.count(pKFi))
         {
-            if (pKF->get_map() == pKFi->get_map() && std::cmp_less(vpLoopCand.size(), nNumCandidates))
+            if (query_key_frame.get_map() == pKFi->get_map() && std::cmp_less(loop_candidates.size(), num_candidates))
             {
-                vpLoopCand.push_back(pKFi);
+                loop_candidates.push_back(std::ref(*pKFi));
             }
-            else if (pKF->get_map() != pKFi->get_map() && std::cmp_less(vpMergeCand.size(), nNumCandidates) && !pKFi->get_map()->is_bad())
+            else if (query_key_frame.get_map() != pKFi->get_map() && std::cmp_less(merge_candidates.size(), num_candidates) &&
+                     !pKFi->get_map()->is_bad())
             {
-                vpMergeCand.push_back(pKFi);
+                merge_candidates.push_back(std::ref(*pKFi));
             }
             spAlreadyAddedKF.insert(pKFi);
         }
@@ -760,7 +766,7 @@ void key_frame_database::detect_n_best_candidates(key_frame *pKF, vector<key_fra
     }
 }
 
-vector<key_frame *> key_frame_database::detect_relocalization_candidates(frame *F, map *pMap)
+vector<reference_wrapper<key_frame>> key_frame_database::detect_relocalization_candidates(frame &query_frame, map &target_map)
 {
     list<key_frame *> lKFsSharingWords;
 
@@ -768,17 +774,17 @@ vector<key_frame *> key_frame_database::detect_relocalization_candidates(frame *
     {
         unique_lock<mutex> lock(database_mutex);
 
-        for (DBoW2::BowVector::const_iterator vit = F->bow_vector.begin(), vend = F->bow_vector.end(); vit != vend; vit++)
+        for (DBoW2::BowVector::const_iterator vit = query_frame.bow_vector.begin(), vend = query_frame.bow_vector.end(); vit != vend; vit++)
         {
             auto& lKFs = inverted_file[vit->first];
 
             for (auto lit = lKFs.begin(), lend = lKFs.end(); lit != lend; lit++)
             {
                 auto pKFi = *lit;
-                if (pKFi->relocalization_query_id != F->id)
+                if (pKFi->relocalization_query_id != query_frame.id)
                 {
                     pKFi->relocalization_words = 0;
-                    pKFi->relocalization_query_id = F->id;
+                    pKFi->relocalization_query_id = query_frame.id;
                     lKFsSharingWords.push_back(pKFi);
                 }
                 pKFi->relocalization_words++;
@@ -787,7 +793,7 @@ vector<key_frame *> key_frame_database::detect_relocalization_candidates(frame *
     }
     if (lKFsSharingWords.empty())
     {
-        return vector<key_frame *>();
+        return {};
     }
 
     // Only compare against those keyframes that share enough words
@@ -814,7 +820,7 @@ vector<key_frame *> key_frame_database::detect_relocalization_candidates(frame *
         if (pKFi->relocalization_words > minCommonWords)
         {
             nscores++;
-            float si                   = vocabulary.score(F->bow_vector, pKFi->bow_vector);
+            float si                   = vocabulary.score(query_frame.bow_vector, pKFi->bow_vector);
             pKFi->relocalization_score = si;
             lScoreAndMatch.push_back(make_pair(si, pKFi));
         }
@@ -822,7 +828,7 @@ vector<key_frame *> key_frame_database::detect_relocalization_candidates(frame *
 
     if (lScoreAndMatch.empty())
     {
-        return vector<key_frame *>();
+        return {};
     }
 
     list<pair<float, key_frame *>> lAccScoreAndMatch;
@@ -840,7 +846,7 @@ vector<key_frame *> key_frame_database::detect_relocalization_candidates(frame *
         for (auto vit = vpNeighs.begin(), vend = vpNeighs.end(); vit != vend; vit++)
         {
             auto pKF2 = *vit;
-            if (pKF2->relocalization_query_id != F->id)
+            if (pKF2->relocalization_query_id != query_frame.id)
             {
                 continue;
             }
@@ -862,27 +868,27 @@ vector<key_frame *> key_frame_database::detect_relocalization_candidates(frame *
     // Return all those keyframes with a score higher than 0.75*bestScore
     auto minScoreToRetain = 0.75f * bestAccScore;
     set<key_frame *>    spAlreadyAddedKF;
-    vector<key_frame *> vpRelocCandidates;
-    vpRelocCandidates.reserve(lAccScoreAndMatch.size());
+    vector<reference_wrapper<key_frame>> relocalization_candidates;
+    relocalization_candidates.reserve(lAccScoreAndMatch.size());
     for (auto it = lAccScoreAndMatch.begin(), itend = lAccScoreAndMatch.end(); it != itend; it++)
     {
         const auto& si = it->first;
         if (si > minScoreToRetain)
         {
             auto pKFi = it->second;
-            if (pKFi->get_map() != pMap)
+            if (pKFi->get_map() != &target_map)
             {
                 continue;
             }
             if (!spAlreadyAddedKF.count(pKFi))
             {
-                vpRelocCandidates.push_back(pKFi);
+                relocalization_candidates.push_back(std::ref(*pKFi));
                 spAlreadyAddedKF.insert(pKFi);
             }
         }
     }
 
-    return vpRelocCandidates;
+    return relocalization_candidates;
 }
 
 } // namespace zenslam

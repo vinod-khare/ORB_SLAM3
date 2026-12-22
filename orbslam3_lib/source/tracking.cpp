@@ -2810,15 +2810,15 @@ bool tracking::relocalization()
 
     // Relocalization is performed when tracking is lost
     // Track Lost: Query key_frame Database for keyframe candidates for relocalisation
-    auto vpCandidateKFs = database->detect_relocalization_candidates(&current_frame, owner_atlas->get_current_map());
+    auto candidate_key_frames = database->detect_relocalization_candidates(current_frame, *owner_atlas->get_current_map());
 
-    if (vpCandidateKFs.empty())
+    if (candidate_key_frames.empty())
     {
         spdlog::debug("There are not candidates");
         return false;
     }
 
-    const int nKFs = vpCandidateKFs.size();
+    const int nKFs = candidate_key_frames.size();
 
     // We perform first an ORB matching with each candidate
     // If enough matches are found we setup a PnP solver
@@ -2832,14 +2832,14 @@ bool tracking::relocalization()
 
     for (auto i = 0; i < nKFs; i++)
     {
-        auto pKF = vpCandidateKFs[i];
-        if (pKF->is_bad())
+        auto &candidate_key_frame = candidate_key_frames[i].get();
+        if (candidate_key_frame.is_bad())
         {
             vbDiscarded[i] = true;
         }
         else
         {
-            auto nmatches = matcher.search_by_vocabulary(pKF, current_frame, vvpMapPointMatches[i]);
+            auto nmatches = matcher.search_by_vocabulary(&candidate_key_frame, current_frame, vvpMapPointMatches[i]);
             if (nmatches < 15)
             {
                 vbDiscarded[i] = true;
@@ -2926,7 +2926,7 @@ bool tracking::relocalization()
         // If few inliers, search by projection in a coarse window and optimize again
         if (nGood < 50)
         {
-            auto nadditional = matcher2.search_by_projection(current_frame, vpCandidateKFs[i], sFound, 10, 100, cameras);
+            auto nadditional = matcher2.search_by_projection(current_frame, &candidate_key_frames[i].get(), sFound, 10, 100, cameras);
 
             if (nadditional + nGood >= 50)
             {
@@ -2944,7 +2944,7 @@ bool tracking::relocalization()
                             sFound.insert(current_frame.map_points[ip]);
                         }
                     }
-                    nadditional = matcher2.search_by_projection(current_frame, vpCandidateKFs[i], sFound, 3, 64, cameras);
+                    nadditional = matcher2.search_by_projection(current_frame, &candidate_key_frames[i].get(), sFound, 3, 64, cameras);
 
                     if (nadditional + nGood >= 50)
                     {
@@ -3066,7 +3066,7 @@ void tracking::reset_active_map(bool bLocMap)
 
     // Clear BoW Database
     spdlog::debug("Reseting Database");
-    database->clear_map(pMap); // Only clear the active map references
+    database->clear_map(*pMap); // Only clear the active map references
     spdlog::debug("done");
 
     // Clear Map (this erase MapPoints and KeyFrames)

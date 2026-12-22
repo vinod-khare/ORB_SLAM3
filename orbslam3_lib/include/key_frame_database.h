@@ -23,6 +23,7 @@
 #include "map.h"
 #include "place_vocabulary.h"
 
+#include <functional>
 #include <list>
 #include <mutex>
 #include <unordered_map>
@@ -40,23 +41,27 @@ class key_frame_database
   public:
     key_frame_database(const place_vocabulary &voc);
 
-    void add(key_frame *pKF);
+    void add(key_frame &candidate);
 
-    void erase(key_frame *pKF);
+    void erase(key_frame &candidate);
 
     void clear();
-    void clear_map(const map *pMap);
+    void clear_map(const map &target_map);
 
     // Loop Detection(DEPRECATED)
-    std::vector<key_frame *> detect_loop_candidates(key_frame *pKF, float minScore);
+    std::vector<std::reference_wrapper<key_frame>> detect_loop_candidates(key_frame &query_key_frame, float min_score);
 
     // Loop and Merge Detection
-    void detect_candidates(key_frame *pKF, float minScore, vector<key_frame *> &vpLoopCand, vector<key_frame *> &vpMergeCand);
-    void detect_best_candidates(key_frame *pKF, vector<key_frame *> &vpLoopCand, vector<key_frame *> &vpMergeCand, int nMinWords);
-    void detect_n_best_candidates(key_frame *pKF, vector<key_frame *> &vpLoopCand, vector<key_frame *> &vpMergeCand, int nNumCandidates);
+    void detect_candidates(key_frame &query_key_frame, float min_score,
+                           vector<std::reference_wrapper<key_frame>> &loop_candidates,
+                           vector<std::reference_wrapper<key_frame>> &merge_candidates);
+    void detect_best_candidates(key_frame &query_key_frame, vector<std::reference_wrapper<key_frame>> &loop_candidates,
+                                vector<std::reference_wrapper<key_frame>> &merge_candidates, int min_words);
+    void detect_n_best_candidates(key_frame &query_key_frame, vector<std::reference_wrapper<key_frame>> &loop_candidates,
+                                  vector<std::reference_wrapper<key_frame>> &merge_candidates, int num_candidates);
 
     // Relocalization
-    std::vector<key_frame *> detect_relocalization_candidates(frame *F, map *pMap);
+    std::vector<std::reference_wrapper<key_frame>> detect_relocalization_candidates(frame &query_frame, map &target_map);
 
   protected:
     // Associated vocabulary

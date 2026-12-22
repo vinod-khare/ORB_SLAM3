@@ -25,6 +25,7 @@
 #include "processing_statistics.h"
 #include "tracking.h"
 
+#include <functional>
 #include <map>
 #include <mutex>
 #include <thread>
@@ -93,7 +94,7 @@ class loop_closing
     bool detect_new_common_regions();
     bool detect_and_refine_sim3_from_last_key_frame(
         key_frame *pCurrentKF, key_frame *pMatchedKF, g2o::Sim3 &gScw, int &nNumProjMatches, std::vector<map_point *> &vpMPs, std::vector<map_point *> &vpMatchedMPs) const;
-    bool detect_common_regions_from_bow(std::vector<key_frame *> &vpBowCand,
+    bool detect_common_regions_from_bow(std::vector<std::reference_wrapper<key_frame>> &vpBowCand,
                                         key_frame               *&pMatchedKF,
                                         key_frame               *&pLastCurrentKF,
                                         g2o::Sim3                &g2oScw,

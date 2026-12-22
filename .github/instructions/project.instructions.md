@@ -5,6 +5,8 @@ description: Developement guidelines for the project
 
 <!-- Tip: Use /create-instructions in chat to generate content with agent assistance -->
 
-* The user should be able to specify options to the application both and command line and through the YAML configuration file. Maintain parity between the two methods to ensure consistent behavior.
-* As the project progresses, speculate about and keep track of user goals and purposes. What does the user want, in the long run? What will help them get there? Make proactive decisions and suggestions to align the project with these goals and purposes.
-* When you learn something new, either about the project or the user's goals or from the internet, update your understanding and adjust your suggestions and decisions accordingly.
+* Support application options through both the command line and YAML, maintaining consistent behavior and precedence.
+* Use lower_snake_case for C++ class names and enum identifiers in this repository.
+* Name private C++ data members with a leading underscore and no trailing underscore.
+* Prefer including the header that defines a type; use forward declarations only to avoid circular dependencies.
+* Keep `key_frame_database`'s inverted file keyed by actual word IDs. FBOW word IDs may exceed the reported vocabulary size, so do not replace the sparse map with an index-by-vocabulary-size container.

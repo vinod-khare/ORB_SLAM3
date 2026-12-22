@@ -281,21 +281,21 @@ bool loop_closing::detect_new_common_regions()
 
     if (last_map->is_inertial() && !last_map->get_inertial_ba2())
     {
-        database->add(current_key_frame);
+        database->add(*current_key_frame);
         current_key_frame->set_erase();
         return false;
     }
 
     if (tracker->sensor == system::stereo && last_map->get_all_key_frames().size() < 5) // 12
     {
-        database->add(current_key_frame);
+        database->add(*current_key_frame);
         current_key_frame->set_erase();
         return false;
     }
 
     if (last_map->get_all_key_frames().size() < 12)
     {
-        database->add(current_key_frame);
+        database->add(*current_key_frame);
         current_key_frame->set_erase();
         return false;
     }
@@ -395,7 +395,7 @@ bool loop_closing::detect_new_common_regions()
 
     if (merge_detected || loop_detected)
     {
-        database->add(current_key_frame);
+        database->add(*current_key_frame);
         return true;
     }
 
@@ -403,28 +403,29 @@ bool loop_closing::detect_new_common_regions()
     const auto vpConnectedKeyFrames = current_key_frame->get_vector_covisible_key_frames();
 
     // Extract candidates from the bag of words
-    vector<key_frame *> vpMergeBowCand, vpLoopBowCand;
+    vector<reference_wrapper<key_frame>> merge_bow_candidates;
+    vector<reference_wrapper<key_frame>> loop_bow_candidates;
     if (!bMergeDetectedInKF || !bLoopDetectedInKF)
     {
         // Search in BoW
-        database->detect_n_best_candidates(current_key_frame, vpLoopBowCand, vpMergeBowCand, 3);
+        database->detect_n_best_candidates(*current_key_frame, loop_bow_candidates, merge_bow_candidates, 3);
     }
 
     // Check the BoW candidates if the geometric candidate list is empty
     // Loop candidates
-    if (!bLoopDetectedInKF && !vpLoopBowCand.empty())
+    if (!bLoopDetectedInKF && !loop_bow_candidates.empty())
     {
         loop_detected = detect_common_regions_from_bow(
-            vpLoopBowCand, loop_matched_key_frame, loop_last_current_key_frame, loop_sim3_loop_to_world, loop_coincidence_count, loop_map_points, matched_map_points_in_loop);
+            loop_bow_candidates, loop_matched_key_frame, loop_last_current_key_frame, loop_sim3_loop_to_world, loop_coincidence_count, loop_map_points, matched_map_points_in_loop);
     }
     // Merge candidates
-    if (!bMergeDetectedInKF && !vpMergeBowCand.empty())
+    if (!bMergeDetectedInKF && !merge_bow_candidates.empty())
     {
         merge_detected = detect_common_regions_from_bow(
-            vpMergeBowCand, merge_matched_key_frame, merge_last_current_key_frame, merge_sim3_loop_to_world, merge_coincidence_count, merge_map_points, matched_map_points_in_merge);
+            merge_bow_candidates, merge_matched_key_frame, merge_last_current_key_frame, merge_sim3_loop_to_world, merge_coincidence_count, merge_map_points, matched_map_points_in_merge);
     }
 
-    database->add(current_key_frame);
+    database->add(*current_key_frame);
 
     if (merge_detected || loop_detected)
     {
@@ -479,7 +480,7 @@ bool loop_closing::detect_and_refine_sim3_from_last_key_frame(
     return false;
 }
 
-bool loop_closing::detect_common_regions_from_bow(std::vector<key_frame *> &vpBowCand,
+bool loop_closing::detect_common_regions_from_bow(std::vector<reference_wrapper<key_frame>> &vpBowCand,
                                                   key_frame               *&pMatchedKF2,
                                                   key_frame               *&pLastCurrentKF,
                                                   g2o::Sim3                &g2oScw,
@@ -513,9 +514,10 @@ bool loop_closing::detect_common_regions_from_bow(std::vector<key_frame *> &vpBo
     vector<int> vnMatchesStage(numCandidates, 0);
 
     auto index = 0;
-    for (auto pKFi : vpBowCand)
+    for (const auto &candidate : vpBowCand)
     {
-        if (!pKFi || pKFi->is_bad())
+        auto *pKFi = &candidate.get();
+        if (pKFi->is_bad())
         {
             continue;
         }

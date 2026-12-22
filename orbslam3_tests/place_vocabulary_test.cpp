@@ -339,8 +339,8 @@ TEST_CASE("Keyframe database accepts sparse vocabulary word IDs", "[key_frame_da
     constexpr unsigned int      sparse_word_id = 169947;
     keyframe.bow_vector[sparse_word_id]        = 1.0;
 
-    REQUIRE_NOTHROW(database.add(&keyframe));
-    REQUIRE_NOTHROW(database.erase(&keyframe));
+    REQUIRE_NOTHROW(database.add(keyframe));
+    REQUIRE_NOTHROW(database.erase(keyframe));
 }
 
 TEST_CASE("Full ORB binary vocabulary preserves DBoW word and node identities", "[.][dbow-full]")
