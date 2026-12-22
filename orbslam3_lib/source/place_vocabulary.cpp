@@ -29,32 +29,32 @@
 namespace zenslam
 {
 
-place_vocabulary::place_vocabulary(const std::string &filename, int dbow_version) : _filename(filename) { set_version(dbow_version); }
+place_vocabulary::place_vocabulary(const std::string &filename, bow_type type) : _filename(filename) { set_backend(type); }
 
 place_vocabulary::~place_vocabulary() = default;
 
-void place_vocabulary::set_version(int dbow_version)
+void place_vocabulary::set_backend(bow_type type)
 {
-    if (dbow_version != 2 && dbow_version != 3 && dbow_version != 4)
+    if (type != bow_type::dbow2 && type != bow_type::dbow3 && type != bow_type::fbow)
     {
-        throw std::invalid_argument("dbow_version must be 2, 3 or 4");
+        throw std::invalid_argument("Invalid bow_type");
     }
 
     const std::unique_lock lock(_mutex);
 
-    if (_version == dbow_version)
+    if (_bow_type == type)
     {
         return;
     }
 
-    if (dbow_version == 2)
+    if (type == bow_type::dbow2)
     {
         auto vocabulary = std::make_unique<dbow2_vocabulary>(_filename);
         _dbow2          = std::move(vocabulary);
         _dbow3.reset();
         _fbow.reset();
     }
-    else if (dbow_version == 3)
+    else if (type == bow_type::dbow3)
     {
         auto vocabulary = std::make_unique<dbow3_vocabulary>(_filename);
         _dbow3          = std::move(vocabulary);
@@ -69,41 +69,41 @@ void place_vocabulary::set_version(int dbow_version)
         _dbow3.reset();
     }
 
-    _version = dbow_version;
+    _bow_type = type;
 
-    spdlog::info("Place recognition: {}", _version == 2 ? "DBoW2" : _version == 3 ? "DBoW3" : "FBOW");
+    spdlog::info("Place recognition: {}", bow_type_name(type));
 }
 
-int place_vocabulary::version() const
+bow_type place_vocabulary::backend() const
 {
     const std::shared_lock lock(_mutex);
-    return _version;
+    return _bow_type.value();
 }
 
 unsigned int place_vocabulary::size() const
 {
     const std::shared_lock lock(_mutex);
-    return _version == 2 ? _dbow2->size() : _version == 3 ? _dbow3->size() : _fbow->size();
+    return *_bow_type == bow_type::dbow2 ? _dbow2->size() : *_bow_type == bow_type::dbow3 ? _dbow3->size() : _fbow->size();
 }
 
 int place_vocabulary::descriptor_type() const
 {
     const std::shared_lock lock(_mutex);
-    return _version == 2 ? _dbow2->descriptor_type() : _version == 3 ? _dbow3->descriptor_type() : _fbow->descriptor_type();
+    return *_bow_type == bow_type::dbow2 ? _dbow2->descriptor_type() : *_bow_type == bow_type::dbow3 ? _dbow3->descriptor_type() : _fbow->descriptor_type();
 }
 
 int place_vocabulary::descriptor_size() const
 {
     const std::shared_lock lock(_mutex);
-    return _version == 2 ? _dbow2->descriptor_size() : _version == 3 ? _dbow3->descriptor_size() : _fbow->descriptor_size();
+    return *_bow_type == bow_type::dbow2 ? _dbow2->descriptor_size() : *_bow_type == bow_type::dbow3 ? _dbow3->descriptor_size() : _fbow->descriptor_size();
 }
 
 void place_vocabulary::transform(const std::vector<cv::Mat> &features, DBoW2::BowVector &bow, DBoW2::FeatureVector &nodes, int levels_up) const
 {
     const std::shared_lock lock(_mutex);
-    const auto             expected_type = _version == 2 ? _dbow2->descriptor_type() : _version == 3 ? _dbow3->descriptor_type() : _fbow->descriptor_type();
-    const auto             expected_size = _version == 2 ? _dbow2->descriptor_size() : _version == 3 ? _dbow3->descriptor_size() : _fbow->descriptor_size();
-    const auto             depth         = _version == 2 ? _dbow2->getDepthLevels() : _version == 3 ? _dbow3->parameters()[1] : _fbow->depth();
+    const auto             expected_type = *_bow_type == bow_type::dbow2 ? _dbow2->descriptor_type() : *_bow_type == bow_type::dbow3 ? _dbow3->descriptor_type() : _fbow->descriptor_type();
+    const auto             expected_size = *_bow_type == bow_type::dbow2 ? _dbow2->descriptor_size() : *_bow_type == bow_type::dbow3 ? _dbow3->descriptor_size() : _fbow->descriptor_size();
+    const auto             depth         = *_bow_type == bow_type::dbow2 ? _dbow2->getDepthLevels() : *_bow_type == bow_type::dbow3 ? _dbow3->parameters()[1] : _fbow->depth();
     // Keep matching nodes below the root for vocabularies shallower than ORB's six levels.
     levels_up = std::min(levels_up, std::max(0, depth - 2));
     bow.clear();
@@ -116,11 +116,11 @@ void place_vocabulary::transform(const std::vector<cv::Mat> &features, DBoW2::Bo
         }
     }
 
-    if (_version == 2)
+    if (*_bow_type == bow_type::dbow2)
     {
         _dbow2->transform(features, bow, nodes, levels_up);
     }
-    else if (_version == 3)
+    else if (*_bow_type == bow_type::dbow3)
     {
         _dbow3->transform(features, bow, nodes, levels_up);
     }
@@ -133,6 +133,6 @@ void place_vocabulary::transform(const std::vector<cv::Mat> &features, DBoW2::Bo
 double place_vocabulary::score(const DBoW2::BowVector &left, const DBoW2::BowVector &right) const
 {
     const std::shared_lock lock(_mutex);
-    return _version == 2 ? _dbow2->score(left, right) : _version == 3 ? _dbow3->score(left, right) : _fbow->score(left, right);
+    return *_bow_type == bow_type::dbow2 ? _dbow2->score(left, right) : *_bow_type == bow_type::dbow3 ? _dbow3->score(left, right) : _fbow->score(left, right);
 }
 } // namespace zenslam

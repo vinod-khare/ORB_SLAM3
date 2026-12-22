@@ -72,7 +72,7 @@ The consolidation addresses these sources of complexity:
   application options outlive the UI objects and their worker thread. Runtime
   controls retain their own mutable state rather than mutating startup settings.
 - **Duplicated backend selection:** the application no longer stores a second
-  DBoW version beside the value passed to the library in `feature_overrides`.
+  BoW type beside the value passed to the library in `feature_overrides`.
 - **Missing application YAML support:** frame selection, sensor mode, output,
   export switches and headless mode previously bypassed YAML. They now follow
   the same precedence rule, including explicit false overrides for switches.
@@ -345,7 +345,7 @@ Paths in `data.root`, `data.left`, `data.right`, and `data.imu` are resolved rel
 | `--keypoint.descriptor.type`                               | Independent descriptor (`orb`, `sift`, `brisk`, `brief`, `freak`, `latch`, `beblid`, `teblid`, `daisy`, `vgg`, `boostdesc`, `surf`); overrides `keypoint.descriptor.type` in YAML. SURF requires OpenCV nonfree support. |
 | `--tracking.matcher`                                       | OpenCV matcher (`brute_force`, `flann`); overrides `tracking.matcher` in YAML. Hamming/LSH for binary data, L2/KD-tree for floating-point data. |
 | `--tracking.use_optical_flow [true/false]`                  | Enable or disable flow-first tracking; overrides YAML `tracking.use_optical_flow` (default: false). |
-| `--dbow_version`                                           | Place-recognition backend (`2` or `3`); overrides YAML `dbow_version`. Default: `2`. |
+| `--bow_type`                                               | Place-recognition backend (`dbow2`, `dbow3` or `fbow`); overrides YAML `bow_type`. Default: `dbow2`. |
 | `--no-viewer`                                              | Run headless without the ImGui viewer.                                                                                                                                      |
 | `--ground_truth.path`                                     | TUM trajectory or EuRoC/TUM-VI CSV file; overrides YAML `ground_truth.path`. |
 | `--ground_truth.visible [true/false]`                      | Initial ground-truth visibility; overrides YAML `ground_truth.visible` (default: false). |
@@ -360,23 +360,23 @@ including TUM-VI, produce grayscale points. Points without a source pixel are wh
 
 ## DBoW place recognition
 
-DBoW2 is required and remains the default. DBoW3 is optional: CMake enables it
-when the `DBow3` package is found. Install `dbow2` through vcpkg, and `dbow3`
-where available. Without DBoW3 (for example on macOS), the app and tests still
-build, but the DBoW3-only `vocabulary_trainer` target is omitted. Selecting version
-`3` through CLI, YAML, or the GUI reports `Code not compiled with DBoW3`;
-a failed GUI switch retains the active DBoW2 vocabulary. To explicitly test a
-DBoW2-only build, configure with `-DCMAKE_DISABLE_FIND_PACKAGE_DBow3=ON`.
+DBoW2 is required and remains the default. DBoW3 and FBOW are optional:
+DBoW3 is enabled when the `DBow3` package is found, and FBOW when its package is
+available. Without an optional backend, selecting it through CLI, YAML, or the
+GUI reports that it was not compiled in; a failed GUI switch retains the active
+backend. To explicitly test a DBoW2-only build, configure with
+`-DCMAKE_DISABLE_FIND_PACKAGE_DBow3=ON`.
 
-Select DBoW3 with `--dbow_version 3`, or in the settings YAML:
+Select DBoW3 with `--bow_type dbow3`, or in the settings YAML:
 
 ```yaml
-dbow_version: 3
+bow_type: dbow3
 ```
 
-Only integer values `2` and `3` are accepted; the command line overrides YAML.
-Both backends use the same compressed DBoW3 binary vocabulary format
-(`vocab/ORBvoc.dbow3`) and the selected tracking descriptor for place recognition.
+Accepted values are `dbow2`, `dbow3` and `fbow`; the command line overrides YAML.
+DBoW2 and DBoW3 use the same compressed DBoW3 binary vocabulary format
+(`vocab/ORBvoc.dbow3`), while FBOW requires `.fbow` vocabularies. All backends
+use the selected tracking descriptor for place recognition.
 Set `vocabulary.path` in the settings YAML to choose the vocabulary; relative paths
 are resolved from the YAML file's directory. `--vocab` overrides this value.
 The vocabulary must be trained for the selected descriptor type and settings;
@@ -392,7 +392,7 @@ The shipped vocabulary was losslessly converted from the original ORB text file:
 bytes (65.2% smaller). Compression changes storage only, not tree size or accuracy.
 Do not prune or retrain this file to reduce size while reusing an existing atlas.
 
-During playback, use **Controls > Tracking > DBoW version** to switch backends.
+During playback, use **Controls > Tracking > Place recognition backend** to switch backends.
 The selected backend loads the same vocabulary file between tracked frames;
 tracking and vocabulary queries wait until loading finishes. Keep that file
 unchanged during playback. Word/node IDs and saved-atlas vector types remain

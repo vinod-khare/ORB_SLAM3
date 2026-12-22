@@ -18,9 +18,9 @@
 
 #include "viewer.h"
 
-#include "tracking.h"
 #include "frame_drawer.h"
 #include "map_drawer.h"
+#include "tracking.h"
 
 #include <unistd.h>
 
@@ -55,7 +55,7 @@ void show_image(const HelloImGui::TextureGpuPtr &texture, bool flipped = false)
     {
         return;
     }
-    const auto  available = ImGui::GetContentRegionAvail();
+    const auto available = ImGui::GetContentRegionAvail();
     const auto scale     = std::min(available.x / texture->Width, available.y / texture->Height);
     if (scale <= 0)
     {
@@ -207,8 +207,8 @@ void show_statistics(const viewer_statistics::snapshot &statistics)
 viewer::viewer(viewer_control &controls, frame_drawer &frame_drawer, map_drawer &map_drawer, float tracked_image_scale, const viewer_settings &settings)
     : _controls(controls), _frame_drawer(frame_drawer), _map_drawer(map_drawer), _settings(settings), _tracked_image_scale(tracked_image_scale)
 {
-    _dbow_version = controls.dbow_version();
-    _paused       = !settings.autostart;
+    _bow_type = controls.bow_type();
+    _paused   = !settings.autostart;
 }
 
 void viewer::run()
@@ -242,11 +242,11 @@ void viewer::run()
         };
 
         std::array<bool, 7>       layers{true, true, true, true, false, _settings.ground_truth_visible, _settings.camera_trajectory_visible};
-        auto follow{false};
-        auto top_view{false};
-        auto localization{false};
-        auto step_by_step{false};
-        auto logging_pattern = _settings.logging_pattern;
+        auto                      follow{false};
+        auto                      top_view{false};
+        auto                      localization{false};
+        auto                      step_by_step{false};
+        auto                      logging_pattern = _settings.logging_pattern;
         HelloImGui::TextureGpuPtr map_texture;
         HelloImGui::TextureGpuPtr left_texture;
         HelloImGui::TextureGpuPtr right_texture;
@@ -301,23 +301,23 @@ void viewer::run()
                     step_by_step = false;
                     _paused      = !paused;
                 }
-                auto dbow_selection = _dbow_version.load() - 2;
-                if (ImGui::Combo("DBoW version",
-                                 &dbow_selection,
-                                 "2\0"
-                                 "3\0"
-                                 "4\0"))
+                auto bow_selection = static_cast<int>(_bow_type.load());
+                if (ImGui::Combo("Place recognition backend",
+                                 &bow_selection,
+                                 "DBoW2\0"
+                                 "DBoW3\0"
+                                 "FBOW\0"))
                 {
-                    _dbow_error   = false;
-                    _dbow_version = dbow_selection + 2;
+                    _bow_error = false;
+                    _bow_type  = static_cast<bow_type>(bow_selection);
                 }
                 if (ImGui::IsItemHovered())
                 {
-                    ImGui::SetTooltip("Reloads the same binary ORB vocabulary; tracking waits while loading.");
+                    ImGui::SetTooltip("Reloads the same vocabulary file; tracking waits while loading.");
                 }
-                if (_dbow_error)
+                if (_bow_error)
                 {
-                    ImGui::TextWrapped("DBoW switch failed; previous backend retained. See log for details.");
+                    ImGui::TextWrapped("Backend switch failed; previous backend retained. See log for details.");
                 }
                 if (ImGui::Checkbox("Localization only", &localization))
                 {
@@ -431,7 +431,7 @@ void viewer::run()
                 if (ImGui::IsItemHovered())
                 {
                     const auto &io       = ImGui::GetIO();
-                    const auto dragging = ImGui::IsMouseDragging(ImGuiMouseButton_Left) || ImGui::IsMouseDragging(ImGuiMouseButton_Middle) || ImGui::IsMouseDragging(ImGuiMouseButton_Right);
+                    const auto  dragging = ImGui::IsMouseDragging(ImGuiMouseButton_Left) || ImGui::IsMouseDragging(ImGuiMouseButton_Middle) || ImGui::IsMouseDragging(ImGuiMouseButton_Right);
                     if (dragging || io.MouseWheel != 0)
                     {
                         follow = false;
@@ -494,18 +494,18 @@ void viewer::run()
 
 void viewer::process_commands()
 {
-    const int requested = _dbow_version;
-    if (requested != _controls.dbow_version())
+    const auto requested = _bow_type.load();
+    if (requested != _controls.bow_type())
     {
         try
         {
-            _controls.set_dbow_version(requested);
+            _controls.bow_type(requested);
         }
         catch (const std::exception &error)
         {
-            spdlog::error("Could not switch to DBoW{}: {}", requested, error.what());
-            _dbow_version = _controls.dbow_version();
-            _dbow_error   = true;
+            spdlog::error("Could not switch to {}: {}", bow_type_name(requested), error.what());
+            _bow_type  = _controls.bow_type();
+            _bow_error = true;
         }
     }
     const bool localization = _localization_requested;

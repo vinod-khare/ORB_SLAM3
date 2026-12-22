@@ -83,9 +83,9 @@ TEST_CASE("Tracking preserves initialization extraction during deferred recovery
     const auto   sensor = GENERATE(zenslam::system::monocular, zenslam::system::imu_monocular);
     imu_settings files;
     files.write();
-    zenslam::settings settings(files.path.string(), sensor);
-    zenslam::atlas    atlas(0);
-    extraction_tracker  tracker(nullptr, nullptr, &atlas, nullptr, sensor, &settings, settings.cameras());
+    zenslam::settings  settings(files.path.string(), sensor);
+    zenslam::atlas     atlas(0);
+    extraction_tracker tracker(nullptr, nullptr, &atlas, nullptr, sensor, &settings, settings.cameras());
     REQUIRE(&tracker.cameras == &settings.cameras());
     tracker.gray_image = cv::Mat(512, 512, CV_8UC1);
     cv::RNG random(17);
@@ -112,7 +112,7 @@ TEST_CASE("System joins workers on shutdown and destruction", "[statistics][shut
 {
     imu_settings files;
     const auto   sensor      = GENERATE(zenslam::system::monocular, zenslam::system::stereo);
-    const auto fisheye     = GENERATE(false, true);
+    const auto   fisheye     = GENERATE(false, true);
     auto         calibration = YAML::LoadFile((files.directory / "calibration/camchain.yaml").string());
     if (fisheye)
     {
@@ -130,9 +130,9 @@ TEST_CASE("System joins workers on shutdown and destruction", "[statistics][shut
     const auto vocabulary_path = files.directory / "vocabulary.dbow3";
     write_vocabulary_fixture(vocabulary_path.string(), 0, 0, CV_8U, 32);
 
-    const auto explicit_shutdown = GENERATE(false, true);
-    auto              settings          = std::make_unique<zenslam::settings>(files.path.string(), sensor);
-    const auto       &cameras           = settings->cameras();
+    const auto      explicit_shutdown = GENERATE(false, true);
+    auto            settings          = std::make_unique<zenslam::settings>(files.path.string(), sensor);
+    const auto     &cameras           = settings->cameras();
     zenslam::system system(vocabulary_path.string(), std::move(settings));
     REQUIRE(cameras.size() == (sensor == zenslam::system::stereo ? 2 : 1));
     REQUIRE(cameras[0]->get_type() == (fisheye ? zenslam::geometric_camera::cam_fisheye : zenslam::geometric_camera::cam_pinhole));
@@ -190,11 +190,11 @@ TEST_CASE("Settings supply metric close-depth thresholds through cameras", "[cam
     files.config["RGBD.DepthMapFactor"] = 1.5;
     files.write();
     zenslam::settings settings(files.path.string(), sensor);
-    const auto         &camera = *settings.cameras()[0];
+    const auto       &camera = *settings.cameras()[0];
     REQUIRE(camera.depth_threshold() == Catch::Approx(4.05f));
     const zenslam::pinhole copied_camera(static_cast<zenslam::pinhole *>(settings.cameras()[0].get()));
     REQUIRE(copied_camera.depth_threshold() == Catch::Approx(4.05f));
-    zenslam::atlas   atlas(0);
+    zenslam::atlas     atlas(0);
     extraction_tracker tracker(nullptr, nullptr, &atlas, nullptr, sensor, &settings, settings.cameras());
     tracker.gray_image  = cv::Mat(512, 512, CV_8U, cv::Scalar(0));
     tracker.right_image = tracker.gray_image;
@@ -224,7 +224,7 @@ TEST_CASE("System exposes effective feature names before processing frames", "[s
     }
     const auto vocabulary_path = files.directory / "vocabulary.dbow3";
     write_vocabulary_fixture(vocabulary_path.string(), 0, 0, CV_8U, 32);
-    auto                    settings = std::make_unique<zenslam::settings>(files.path.string(), zenslam::system::monocular, overrides);
+    auto                  settings = std::make_unique<zenslam::settings>(files.path.string(), zenslam::system::monocular, overrides);
     const zenslam::system system(vocabulary_path.string(), std::move(settings));
     REQUIRE(system.keypoint_detector_name() == (selection == 0 ? "fast" : selection == 1 ? "agast" : "gftt"));
     REQUIRE(system.keypoint_descriptor_name() == (selection == 1 ? "brief" : "orb"));
@@ -234,7 +234,7 @@ TEST_CASE("System exposes effective feature names before processing frames", "[s
 TEST_CASE("System uses preconstructed settings without reopening configuration files", "[settings][system]")
 {
     imu_settings files;
-    const auto loop_closing = GENERATE(-1, 0, 1, 2);
+    const auto   loop_closing = GENERATE(-1, 0, 1, 2);
     if (loop_closing >= 0)
     {
         files.config["loopClosing"] = loop_closing;
@@ -286,29 +286,34 @@ TEST_CASE("Library settings select and validate DBoW independently of the app", 
 {
     imu_settings files;
     files.write();
-    REQUIRE(zenslam::settings(files.path.string(), zenslam::system::monocular).dbow_version() == 2);
-    files.config["dbow_version"] = 3;
+    REQUIRE(zenslam::settings(files.path.string(), zenslam::system::monocular).bow_type() == zenslam::bow_type::dbow2);
+    files.config["bow_type"] = "dbow3";
     files.write();
 #if ORB_SLAM3_HAS_DBOW3
-    REQUIRE(zenslam::settings(files.path.string(), zenslam::system::monocular).dbow_version() == 3);
+    REQUIRE(zenslam::settings(files.path.string(), zenslam::system::monocular).bow_type() == zenslam::bow_type::dbow3);
 #else
     REQUIRE_THROWS_WITH(zenslam::settings(files.path.string(), zenslam::system::monocular), "Code not compiled with DBoW3");
     zenslam::feature_overrides unavailable;
-    unavailable.dbow_version     = 3;
-    files.config["dbow_version"] = 2;
+    unavailable.bow_backend  = zenslam::bow_type::dbow3;
+    files.config["bow_type"] = "dbow2";
     files.write();
     REQUIRE_THROWS_WITH(zenslam::settings(files.path.string(), zenslam::system::monocular, unavailable), "Code not compiled with DBoW3");
-    files.config["dbow_version"] = 3;
+    files.config["bow_type"] = "dbow3";
     files.write();
 #endif
     zenslam::feature_overrides overrides;
-    overrides.dbow_version = 2;
-    REQUIRE(zenslam::settings(files.path.string(), zenslam::system::monocular, overrides).dbow_version() == 2);
-    files.config["dbow_version"] = 4;
+    overrides.bow_backend = zenslam::bow_type::dbow2;
+    REQUIRE(zenslam::settings(files.path.string(), zenslam::system::monocular, overrides).bow_type() == zenslam::bow_type::dbow2);
+    files.config["bow_type"] = "unsupported";
     files.write();
-    REQUIRE_THROWS_WITH(zenslam::settings(files.path.string(), zenslam::system::monocular), "dbow_version must be 2 or 3");
-    overrides.dbow_version = 0;
-    REQUIRE_THROWS_WITH(zenslam::settings(files.path.string(), zenslam::system::monocular, overrides), "dbow_version must be 2 or 3");
+    REQUIRE_THROWS_WITH(zenslam::settings(files.path.string(), zenslam::system::monocular), "bow_type must be dbow2, dbow3 or fbow");
+    files.config["bow_type"] = "fbow";
+    files.write();
+#if ORB_SLAM3_HAS_FBOW
+    REQUIRE(zenslam::settings(files.path.string(), zenslam::system::monocular).bow_type() == zenslam::bow_type::fbow);
+#else
+    REQUIRE_THROWS_WITH(zenslam::settings(files.path.string(), zenslam::system::monocular), "Code not compiled with FBOW");
+#endif
 }
 
 TEST_CASE("Tracking rejects a vocabulary that does not match the selected descriptor", "[settings][dbow]")

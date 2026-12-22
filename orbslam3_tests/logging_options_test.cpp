@@ -68,9 +68,9 @@ TEST_CASE("Application options resolve YAML settings together", "[settings]")
 {
     const logging_settings file;
     const auto             settings = file.parse(
-        "autostart: false\ndbow_version: 3\nground_truth:\n  path: mocap/data.csv\n  visible: true\ncamera_trajectory:\n  visible: false\nlogging:\n  level: warning\n  pattern: '[%l] %v'\n");
+        "autostart: false\nbow_type: dbow3\nground_truth:\n  path: mocap/data.csv\n  visible: true\ncamera_trajectory:\n  visible: false\nlogging:\n  level: warning\n  pattern: '[%l] %v'\n");
     REQUIRE_FALSE(settings.viewer.autostart);
-    REQUIRE(settings.overrides.dbow_version == 3);
+    REQUIRE(settings.overrides.bow_backend == zenslam::bow_type::dbow3);
     REQUIRE(settings.viewer.ground_truth_path == (file.directory / "mocap/data.csv").string());
     REQUIRE(settings.viewer.ground_truth_visible);
     REQUIRE_FALSE(settings.viewer.camera_trajectory_visible);
@@ -239,12 +239,12 @@ TEST_CASE("Global bundle adjustment shutdown joins its worker before returning",
         void start_job()
         {
             _global_ba_thread = std::jthread(
-                [this](const std::stop_token& stop)
+                [this](const std::stop_token &stop)
                 {
                     const zenslam::processing_statistics::backend_timer timer(_statistics, zenslam::processing_statistics::backend_stage::global_bundle_adjustment);
-                    std::mutex                                            mutex;
-                    std::condition_variable_any                           ready;
-                    std::unique_lock                                      lock(mutex);
+                    std::mutex                                          mutex;
+                    std::condition_variable_any                         ready;
+                    std::unique_lock                                    lock(mutex);
                     ready.wait(lock, stop, [] { return false; });
                     const std::lock_guard completion_lock(global_bundle_adjustment_mutex);
                 });
@@ -252,7 +252,7 @@ TEST_CASE("Global bundle adjustment shutdown joins its worker before returning",
     };
 
     zenslam::processing_statistics measurements;
-    const auto explicit_stop = GENERATE(false, true);
+    const auto                     explicit_stop = GENERATE(false, true);
     {
         loop_worker worker(measurements);
         worker.start_job();
@@ -326,21 +326,22 @@ TEST_CASE("External timestamp file options are rejected")
     REQUIRE(settings.parse("logging: {}\n", {"times.txt"}).exit_code == 1);
 }
 
-TEST_CASE("DBoW version supports defaults, YAML, CLI precedence and validation", "[dbow]")
+TEST_CASE("BoW type supports defaults, YAML, CLI precedence and validation", "[dbow]")
 {
     const logging_settings settings;
-    REQUIRE(settings.parse("other: value\n").overrides.dbow_version == 2);
-    REQUIRE(settings.parse("dbow_version: 2\n").overrides.dbow_version == 2);
-    REQUIRE(settings.parse("dbow_version: 3\n").overrides.dbow_version == 3);
-    const auto cli = settings.parse("dbow_version: 3\n", {"--dbow_version", "2"});
-    REQUIRE(cli.overrides.dbow_version == 2);
-    REQUIRE(settings.parse("dbow_version: 2\n", {"--dbow_version=3"}).overrides.dbow_version == 3);
-    REQUIRE_THROWS_WITH(settings.parse("dbow_version: 4\n"), "dbow_version must be 2 or 3");
-    REQUIRE_THROWS_WITH(settings.parse("dbow_version: 2\n", {"--dbow_version", "0"}), "dbow_version must be 2 or 3");
-    REQUIRE_THROWS(settings.parse("dbow_version: [3]\n"));
-    REQUIRE_THROWS(settings.parse("dbow_version: null\n"));
-    REQUIRE_THROWS(settings.parse("dbow_version: 2.5\n"));
-    REQUIRE(settings.parse("other: value\n", {"--dbow_version", "invalid"}).exit_code == 1);
+    REQUIRE(settings.parse("other: value\n").overrides.bow_backend == zenslam::bow_type::dbow2);
+    REQUIRE(settings.parse("bow_type: dbow2\n").overrides.bow_backend == zenslam::bow_type::dbow2);
+    REQUIRE(settings.parse("bow_type: dbow3\n").overrides.bow_backend == zenslam::bow_type::dbow3);
+    REQUIRE(settings.parse("bow_type: fbow\n").overrides.bow_backend == zenslam::bow_type::fbow);
+    REQUIRE(settings.parse("bow_type: DbOw3\n").overrides.bow_backend == zenslam::bow_type::dbow3);
+    const auto cli = settings.parse("bow_type: dbow3\n", {"--bow_type", "dbow2"});
+    REQUIRE(cli.overrides.bow_backend == zenslam::bow_type::dbow2);
+    REQUIRE(settings.parse("bow_type: dbow2\n", {"--bow_type=fbow"}).overrides.bow_backend == zenslam::bow_type::fbow);
+    REQUIRE(settings.parse("bow_type: dbow2\n", {"--bow_type=FbOw"}).overrides.bow_backend == zenslam::bow_type::fbow);
+    REQUIRE_THROWS_WITH(settings.parse("bow_type: unsupported\n"), "bow_type must be dbow2, dbow3 or fbow");
+    REQUIRE_THROWS(settings.parse("bow_type: [dbow2]\n"));
+    REQUIRE_THROWS(settings.parse("bow_type: null\n"));
+    REQUIRE_THROWS_WITH(settings.parse("other: value\n", {"--bow_type", "unsupported"}), "bow_type must be dbow2, dbow3 or fbow");
 }
 
 TEST_CASE("Vocabulary path supports YAML, CLI overrides and settings-relative paths", "[vocabulary]")

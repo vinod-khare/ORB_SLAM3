@@ -84,7 +84,7 @@ system::system(const string &vocabulary_file, std::unique_ptr<settings> settings
     spdlog::info("{}", settings_output.str());
 
     _vocabulary_file_path = vocabulary_file;
-    _vocabulary           = std::make_unique<place_vocabulary>(vocabulary_file, _settings->dbow_version());
+    _vocabulary           = std::make_unique<place_vocabulary>(vocabulary_file, _settings->bow_type());
     _key_frame_database   = std::make_unique<key_frame_database>(*_vocabulary);
 
     spdlog::info("Initialization of Atlas from scratch");
@@ -102,12 +102,12 @@ system::system(const string &vocabulary_file, std::unique_ptr<settings> settings
 
     // Initialize the Local Mapping thread and launch
     _local_mapper                      = std::make_unique<local_mapping>(_statistics,
-                                                                         _settings->cameras(),
-                                                                         this,
-                                                                         _atlas.get(),
-                                                                         _sensor == monocular || _sensor == imu_monocular,
-                                                                         _sensor == imu_monocular || _sensor == imu_stereo || _sensor == imu_rgbd,
-                                                                         sequence);
+                                                    _settings->cameras(),
+                                                    this,
+                                                    _atlas.get(),
+                                                    _sensor == monocular || _sensor == imu_monocular,
+                                                    _sensor == imu_monocular || _sensor == imu_stereo || _sensor == imu_rgbd,
+                                                    sequence);
     _local_mapper->initial_frame       = initial_frame;
     _local_mapper->far_point_threshold = _settings->far_point_threshold();
     if (_local_mapper->far_point_threshold != 0)
@@ -148,8 +148,8 @@ system::system(const string &vocabulary_file, std::unique_ptr<settings> settings
 
 system::~system() { stop_workers(); }
 
-int  system::dbow_version() const { return _vocabulary->version(); }
-void system::set_dbow_version(int version) const { _vocabulary->set_version(version); }
+zenslam::bow_type system::bow_type() const { return _vocabulary->backend(); }
+void              system::bow_type(zenslam::bow_type type) const { _vocabulary->set_backend(type); }
 
 void system::record_frame_statistics(double preprocessing_ms, double frontend_ms)
 {
@@ -209,7 +209,7 @@ void system::register_frame_filename_for_export(const string &filename)
     }
 }
 
-Sophus::SE3f system::track_stereo(const cv::Mat &imLeft, const cv::Mat &imRight, const double &timestamp, const vector<imu::point> &vImuMeas, const string& filename)
+Sophus::SE3f system::track_stereo(const cv::Mat &imLeft, const cv::Mat &imRight, const double &timestamp, const vector<imu::point> &vImuMeas, const string &filename)
 {
     if (_sensor != stereo && _sensor != imu_stereo)
     {
@@ -281,7 +281,7 @@ Sophus::SE3f system::track_stereo(const cv::Mat &imLeft, const cv::Mat &imRight,
 
     if (_sensor == system::imu_stereo)
     {
-        for (const auto & vImuMea : vImuMeas)
+        for (const auto &vImuMea : vImuMeas)
         {
             _tracker->grab_imu_data(vImuMea);
         }
@@ -298,7 +298,7 @@ Sophus::SE3f system::track_stereo(const cv::Mat &imLeft, const cv::Mat &imRight,
     return Tcw;
 }
 
-Sophus::SE3f system::track_rgbd(const cv::Mat &im, const cv::Mat &depthmap, const double &timestamp, const vector<imu::point> &vImuMeas, const string& filename)
+Sophus::SE3f system::track_rgbd(const cv::Mat &im, const cv::Mat &depthmap, const double &timestamp, const vector<imu::point> &vImuMeas, const string &filename)
 {
     if (_sensor != rgbd && _sensor != imu_rgbd)
     {
@@ -359,7 +359,7 @@ Sophus::SE3f system::track_rgbd(const cv::Mat &im, const cv::Mat &depthmap, cons
 
     if (_sensor == system::imu_rgbd)
     {
-        for (const auto & vImuMea : vImuMeas)
+        for (const auto &vImuMea : vImuMeas)
         {
             _tracker->grab_imu_data(vImuMea);
         }
@@ -422,7 +422,7 @@ void system::set_next_optical_flow_pyramid(std::vector<cv::Mat> pyramid) const
     _tracker->next_optical_flow_pyramid = std::move(pyramid);
 }
 
-Sophus::SE3f system::track_monocular(const cv::Mat &im, const double &timestamp, const vector<imu::point> &vImuMeas, const string& filename)
+Sophus::SE3f system::track_monocular(const cv::Mat &im, const double &timestamp, const vector<imu::point> &vImuMeas, const string &filename)
 {
 
     {
@@ -490,7 +490,7 @@ Sophus::SE3f system::track_monocular(const cv::Mat &im, const double &timestamp,
 
     if (_sensor == system::imu_monocular)
     {
-        for (const auto & vImuMea : vImuMeas)
+        for (const auto &vImuMea : vImuMeas)
         {
             _tracker->grab_imu_data(vImuMea);
         }
@@ -522,7 +522,7 @@ void system::deactivate_localization_mode()
 bool system::map_changed() const
 {
     static auto n    = 0;
-    const auto curn = _atlas->get_last_big_change_index();
+    const auto  curn = _atlas->get_last_big_change_index();
     if (n < curn)
     {
         n = curn;
@@ -679,9 +679,9 @@ void system::save_trajectory_euroc(const string &filename) const
 
     spdlog::info("Saving trajectory to {}", filename);
 
-    auto vpMaps     = _atlas->get_all_maps();
-    size_t        numMaxKFs  = 0;
-    map          *pBiggerMap = nullptr;
+    auto   vpMaps     = _atlas->get_all_maps();
+    size_t numMaxKFs  = 0;
+    map   *pBiggerMap = nullptr;
     spdlog::debug("There are {} maps in the atlas", vpMaps.size());
     for (auto pMap : vpMaps)
     {
@@ -864,9 +864,9 @@ void system::save_key_frame_trajectory_euroc(const string &filename) const
 {
     spdlog::info("Saving keyframe trajectory to {}", filename);
 
-    auto vpMaps     = _atlas->get_all_maps();
-    map          *pBiggerMap = nullptr;
-    size_t        numMaxKFs  = 0;
+    auto   vpMaps     = _atlas->get_all_maps();
+    map   *pBiggerMap = nullptr;
+    size_t numMaxKFs  = 0;
     for (auto pMap : vpMaps)
     {
         if (pMap && pMap->get_all_key_frames().size() > numMaxKFs)
@@ -967,7 +967,7 @@ void system::save_colmap(const string &strDir)
 
     // Locate the largest map (same logic as save_trajectory_euroc)
     auto vpMaps     = _atlas->get_all_maps();
-    map          *pBiggerMap = nullptr;
+    map *pBiggerMap = nullptr;
     auto numMaxKFs  = 0;
     for (auto pMap : vpMaps)
     {
@@ -1002,8 +1002,8 @@ void system::save_colmap(const string &strDir)
         fc << "#   CAMERA_ID, MODEL, WIDTH, HEIGHT, PARAMS[]\n";
         fc << "# Number of cameras: 1\n";
 
-        auto width  = _settings->new_image_size().width;
-        auto height = _settings->new_image_size().height;
+        auto        width  = _settings->new_image_size().width;
+        auto        height = _settings->new_image_size().height;
         const auto &cam    = _settings->cameras()[0];
 
         if (cam)
@@ -1083,11 +1083,11 @@ void system::save_colmap(const string &strDir)
     {
         // Always try to export this frame
         Sophus::SE3f Tcw;
-        auto has_pose = false;
+        auto         has_pose = false;
 
         if (!*lbL && *lRit)
         {
-            auto pKF = *lRit;
+            auto         pKF = *lRit;
             Sophus::SE3f Trw;
             while (pKF->is_bad())
             {
@@ -1124,8 +1124,8 @@ void system::save_colmap(const string &strDir)
         else
         {
             // Fallback: reconstruct TUM-VI style name from timestamp (nanoseconds)
-            auto ns = llround(*lT * 1e9);
-            img_name     = to_string(ns) + ".png";
+            auto ns  = llround(*lT * 1e9);
+            img_name = to_string(ns) + ".png";
         }
         if (lF != _frame_filenames.end())
         {
@@ -1169,9 +1169,9 @@ void system::save_point_cloud_ply(const string &filename) const
     spdlog::debug("☁️  [save_point_cloud_ply] Exporting map points to PLY");
 
     std::filesystem::path base_path(filename);
-    auto out_dir = base_path.parent_path();
-    auto stem    = base_path.stem().string();
-    auto ext     = base_path.extension().string();
+    auto                  out_dir = base_path.parent_path();
+    auto                  stem    = base_path.stem().string();
+    auto                  ext     = base_path.extension().string();
 
     if (stem.empty())
     {
@@ -1187,7 +1187,7 @@ void system::save_point_cloud_ply(const string &filename) const
         std::filesystem::create_directories(out_dir);
     }
 
-    auto vpMapsAll = _atlas->get_all_maps();
+    auto          vpMapsAll = _atlas->get_all_maps();
     vector<map *> vpMaps;
     vpMaps.reserve(vpMapsAll.size());
     for (auto pMap : vpMapsAll)
@@ -1269,7 +1269,7 @@ void system::save_point_cloud_ply(const string &filename) const
         fply << "end_header\n";
 
         fply << std::fixed << std::setprecision(6);
-        for (const auto& point : points)
+        for (const auto &point : points)
         {
             fply << point.pos.x() << " " << point.pos.y() << " " << point.pos.z() << " " << static_cast<int>(point.r) << " " << static_cast<int>(point.g) << " " << static_cast<int>(point.b)
                  << "\n";

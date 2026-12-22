@@ -36,8 +36,8 @@ Camera.RGB: 1
 vocabulary:
   path: "../vocab/TUMVI_ORB.fbow"
 
-# Place-recognition backend: 2 (DBoW2), 3 (DBoW3) or 4 (FBOW); CLI --dbow_version overrides this.
-dbow_version: 4
+# Place-recognition backend: dbow2, dbow3 or fbow; CLI --bow_type overrides this.
+bow_type: fbow
 
 keypoint:
   # FAST, AGAST, GFTT, ORB, BRISK, SIFT, AKAZE

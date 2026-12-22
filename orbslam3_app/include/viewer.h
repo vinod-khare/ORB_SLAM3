@@ -68,10 +68,10 @@ class viewer
     std::atomic<bool> _stop_requested{false};
     std::atomic<bool> _stopped{true};
 
-    std::atomic<bool> _dbow_error{false};
-    std::atomic<int>  _dbow_version{2};
-    bool              _localization_active{false};
-    std::atomic<bool> _localization_requested{false};
-    std::atomic<bool> _reset_requested{false};
+    std::atomic<bool>     _bow_error{false};
+    std::atomic<bow_type> _bow_type{bow_type::dbow2};
+    bool                  _localization_active{false};
+    std::atomic<bool>     _localization_requested{false};
+    std::atomic<bool>     _reset_requested{false};
 };
 } // namespace zenslam

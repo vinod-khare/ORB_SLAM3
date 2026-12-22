@@ -1,25 +1,7 @@
-/**
- * This file is part of ORB-SLAM3
- *
- * Copyright (C) 2017-2021 Carlos Campos, Richard Elvira, Juan J. Gómez Rodríguez, José M.M. Montiel and Juan D. Tardós, University of Zaragoza.
- * Copyright (C) 2014-2016 Raúl Mur-Artal, José M.M. Montiel and Juan D. Tardós, University of Zaragoza.
- *
- * ORB-SLAM3 is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * ORB-SLAM3 is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
- * the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along with ORB-SLAM3.
- * If not, see <http://www.gnu.org/licenses/>.
- */
-
 #pragma once
-
 #include "CameraModels/geometric_camera.h"
 #include "atlas.h"
+#include "bow_type.h"
 #include "imu_types.h"
 #include "keypoint.h"
 #include "processing_statistics.h"
@@ -49,7 +31,7 @@ class system
 {
   public:
     // Input sensor
-    using sensor_type                          = zenslam::sensor_type;
+    using sensor_type                   = zenslam::sensor_type;
     static constexpr auto monocular     = zenslam::monocular;
     static constexpr auto stereo        = zenslam::stereo;
     static constexpr auto rgbd          = zenslam::rgbd;
@@ -65,25 +47,25 @@ class system
     // Proccess the given stereo frame. Images must be synchronized and rectified.
     // Input images: RGB (CV_8UC3) or grayscale (CV_8U). RGB is converted to grayscale.
     // Returns the camera pose (empty if tracking fails).
-    Sophus::SE3f track_stereo(const cv::Mat &imLeft, const cv::Mat &imRight, const double &timestamp, const vector<imu::point> &vImuMeas = vector<imu::point>(), const string& filename = "");
+    Sophus::SE3f track_stereo(const cv::Mat &imLeft, const cv::Mat &imRight, const double &timestamp, const vector<imu::point> &vImuMeas = vector<imu::point>(), const string &filename = "");
 
     // Process the given rgbd frame. Depthmap must be registered to the RGB frame.
     // Input image: RGB (CV_8UC3) or grayscale (CV_8U). RGB is converted to grayscale.
     // Input depthmap: Float (CV_32F).
     // Returns the camera pose (empty if tracking fails).
-    Sophus::SE3f track_rgbd(const cv::Mat &im, const cv::Mat &depthmap, const double &timestamp, const vector<imu::point> &vImuMeas = vector<imu::point>(), const string& filename = "");
+    Sophus::SE3f track_rgbd(const cv::Mat &im, const cv::Mat &depthmap, const double &timestamp, const vector<imu::point> &vImuMeas = vector<imu::point>(), const string &filename = "");
 
     // Proccess the given monocular frame and optionally imu data
     // Input images: RGB (CV_8UC3) or grayscale (CV_8U). RGB is converted to grayscale.
     // Returns the camera pose (empty if tracking fails).
-    Sophus::SE3f track_monocular(const cv::Mat &im, const double &timestamp, const vector<imu::point> &vImuMeas = vector<imu::point>(), const string& filename = "");
+    Sophus::SE3f track_monocular(const cv::Mat &im, const double &timestamp, const vector<imu::point> &vImuMeas = vector<imu::point>(), const string &filename = "");
 
     /** Supply original BGR images for display and map colors on the next tracking call. */
-    void set_next_frame_color(const cv::Mat &color_image, const cv::Mat &color_image_right = {}) const;
-    bool can_precompute_optical_flow_pyramid() const;
-    void set_next_optical_flow_pyramid(std::vector<cv::Mat> pyramid) const;
-    int  dbow_version() const;
-    void set_dbow_version(int version) const;
+    void              set_next_frame_color(const cv::Mat &color_image, const cv::Mat &color_image_right = {}) const;
+    bool              can_precompute_optical_flow_pyramid() const;
+    void              set_next_optical_flow_pyramid(std::vector<cv::Mat> pyramid) const;
+    zenslam::bow_type bow_type() const;
+    void              bow_type(zenslam::bow_type type) const;
 
     // This stops local mapping thread (map building) and performs only camera tracking.
     void activate_localization_mode();
@@ -160,10 +142,10 @@ class system
 
     void change_dataset() const;
 
-    float      get_image_scale() const;
-    atlas    * get_atlas() const;
-    tracking * get_tracker() const;
-    float      get_camera_frame_rate() const;
+    float     get_image_scale() const;
+    atlas    *get_atlas() const;
+    tracking *get_tracker() const;
+    float     get_camera_frame_rate() const;
 
     /** Effective feature selections after resolving YAML, overrides, and defaults. */
     std::string keypoint_detector_name() const;
@@ -242,4 +224,3 @@ class system
 };
 
 } // namespace zenslam
-

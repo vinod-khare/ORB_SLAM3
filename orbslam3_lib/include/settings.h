@@ -19,6 +19,7 @@
 #pragma once
 
 #include "CameraModels/geometric_camera.h"
+#include "bow_type.h"
 #include "descriptor_matcher_type.h"
 #include "feature_overrides.h"
 #include "keypoint_descriptor_type.h"
@@ -63,10 +64,10 @@ class settings
     /*
      * Getter methods
      */
-    camera_model_type     camera_type() const { return _camera_type; }
-    const camera_vector & cameras() const { return _cameras; }
-    cv::Mat               camera_1_distortion_coefficients() { return cv::Mat(_camera_1_distortion.size(), 1, CV_32F, _camera_1_distortion.data()); }
-    cv::Mat               camera_2_distortion_coefficients() { return cv::Mat(_camera_2_distortion.size(), 1, CV_32F, _camera_2_distortion.data()); }
+    camera_model_type    camera_type() const { return _camera_type; }
+    const camera_vector &cameras() const { return _cameras; }
+    cv::Mat              camera_1_distortion_coefficients() { return cv::Mat(_camera_1_distortion.size(), 1, CV_32F, _camera_1_distortion.data()); }
+    cv::Mat              camera_2_distortion_coefficients() { return cv::Mat(_camera_2_distortion.size(), 1, CV_32F, _camera_2_distortion.data()); }
 
     Sophus::SE3f left_to_right_pose() { return _left_to_right_pose; }
     float        baseline_fx() const { return _baseline_fx; }
@@ -100,7 +101,7 @@ class settings
     keypoint_descriptor_type keypoint_descriptor() const { return _keypoint_descriptor; }
     descriptor_matcher_type  matcher_backend() const { return _descriptor_matcher; }
     bool                     use_optical_flow() const { return _use_optical_flow; }
-    int                      dbow_version() const { return _dbow_version; }
+    zenslam::bow_type        bow_type() const { return _bow_type; }
     sensor_type              sensor() const { return _sensor; }
     bool                     loop_closing_enabled() const { return _loop_closing_enabled; }
 
@@ -195,7 +196,7 @@ class settings
     float                    _scale_factor;
     int                      _level_count;
     int                      _initial_fast_threshold, _minimum_fast_threshold;
-    int                      _dbow_version{2};
+    zenslam::bow_type        _bow_type{zenslam::bow_type::dbow2};
     keypoint_detector_type   _keypoint_detector;
     keypoint_descriptor_type _keypoint_descriptor{keypoint_descriptor_type::orb};
     descriptor_matcher_type  _descriptor_matcher{descriptor_matcher_type::brute_force};
@@ -208,4 +209,3 @@ class settings
     bool  _loop_closing_enabled{true};
 };
 }; // namespace zenslam
-

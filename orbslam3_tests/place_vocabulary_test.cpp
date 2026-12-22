@@ -23,10 +23,12 @@ void write_vocabulary_fixture(const std::string &filename, int scoring, int weig
 namespace
 {
 #if ORB_SLAM3_HAS_DBOW3
-#define DBOW_BACKENDS 2, 3
+#define DBOW_BACKENDS zenslam::bow_type::dbow2, zenslam::bow_type::dbow3
 #else
-#define DBOW_BACKENDS 2
+#define DBOW_BACKENDS zenslam::bow_type::dbow2
 #endif
+
+zenslam::bow_type other_dbow_backend(zenslam::bow_type backend) { return backend == zenslam::bow_type::dbow2 ? zenslam::bow_type::dbow3 : zenslam::bow_type::dbow2; }
 
 struct vocabulary_file
 {
@@ -86,7 +88,7 @@ TEST_CASE("DBoW2 rejects truncated binary vocabulary payloads", "[dbow-binary]")
     const auto            size     = std::filesystem::file_size(file.path);
     const auto            retained = GENERATE(13u, 32u, 100u);
     std::filesystem::resize_file(file.path, std::min<std::uintmax_t>(retained, size - 1));
-    REQUIRE_THROWS(zenslam::place_vocabulary(file.path.string(), 2));
+    REQUIRE_THROWS(zenslam::place_vocabulary(file.path.string(), zenslam::bow_type::dbow2));
 }
 
 TEST_CASE("Place recognition accepts the supported binary and floating-point descriptor formats", "[dbow]")
@@ -104,7 +106,7 @@ TEST_CASE("Place recognition accepts the supported binary and floating-point des
     REQUIRE_FALSE(nodes.empty());
 #if ORB_SLAM3_HAS_DBOW3
     const auto score = vocabulary.score(bow, bow);
-    vocabulary.set_version(5 - backend);
+    vocabulary.set_backend(other_dbow_backend(backend));
     DBoW2::BowVector     switched_bow;
     DBoW2::FeatureVector switched_nodes;
     vocabulary.transform(file.features, switched_bow, switched_nodes, 4);
@@ -154,7 +156,7 @@ TEST_CASE("Shallow vocabularies retain discriminative feature nodes for matching
     vocabulary.transform(file.features, leaf_bow, leaf_nodes, 0);
     REQUIRE(bow == leaf_bow);
 #if ORB_SLAM3_HAS_DBOW3
-    vocabulary.set_version(5 - backend);
+    vocabulary.set_backend(other_dbow_backend(backend));
     DBoW2::BowVector     switched_bow;
     DBoW2::FeatureVector switched_nodes;
     vocabulary.transform(file.features, switched_bow, switched_nodes, 4);
@@ -167,7 +169,7 @@ TEST_CASE("DBoW backends preserve word IDs, feature nodes, scores and runtime sw
 {
     const vocabulary_file     file;
     zenslam::place_vocabulary vocabulary(file.path.string());
-    REQUIRE(vocabulary.version() == 2);
+    REQUIRE(vocabulary.backend() == zenslam::bow_type::dbow2);
     REQUIRE(vocabulary.size() == 64);
     DBoW2::BowVector     bow;
     DBoW2::FeatureVector nodes;
@@ -177,11 +179,11 @@ TEST_CASE("DBoW backends preserve word IDs, feature nodes, scores and runtime sw
     const auto score = vocabulary.score(bow, bow);
     REQUIRE(score == Catch::Approx(1));
 #if ORB_SLAM3_HAS_DBOW3
-    vocabulary.set_version(3);
-    REQUIRE(vocabulary.version() == 3);
+    vocabulary.set_backend(zenslam::bow_type::dbow3);
+    REQUIRE(vocabulary.backend() == zenslam::bow_type::dbow3);
     REQUIRE(vocabulary.size() == 64);
 #else
-    REQUIRE_THROWS_WITH(vocabulary.set_version(3), "Code not compiled with DBoW3");
+    REQUIRE_THROWS_WITH(vocabulary.set_backend(zenslam::bow_type::dbow3), "Code not compiled with DBoW3");
 #endif
     DBoW2::BowVector     bow3;
     DBoW2::FeatureVector nodes3;
@@ -192,12 +194,12 @@ TEST_CASE("DBoW backends preserve word IDs, feature nodes, scores and runtime sw
     vocabulary.transform({}, bow3, nodes3, 4);
     REQUIRE(bow3.empty());
     REQUIRE(nodes3.empty());
-    vocabulary.set_version(2);
+    vocabulary.set_backend(zenslam::bow_type::dbow2);
     vocabulary.transform(file.features, bow3, nodes3, 4);
     REQUIRE(bow3 == bow);
     REQUIRE(nodes3 == nodes);
-    REQUIRE_THROWS_WITH(vocabulary.set_version(4), "dbow_version must be 2 or 3");
-    REQUIRE(vocabulary.version() == 2);
+    REQUIRE_THROWS_WITH(vocabulary.set_backend(static_cast<zenslam::bow_type>(3)), "Invalid bow_type");
+    REQUIRE(vocabulary.backend() == zenslam::bow_type::dbow2);
 }
 
 TEST_CASE("Failed backend switches retain a usable vocabulary", "[dbow]")
@@ -206,8 +208,8 @@ TEST_CASE("Failed backend switches retain a usable vocabulary", "[dbow]")
     const auto                initial = GENERATE(DBOW_BACKENDS);
     zenslam::place_vocabulary vocabulary(file.path.string(), initial);
     std::filesystem::remove(file.path);
-    REQUIRE_THROWS(vocabulary.set_version(5 - initial));
-    REQUIRE(vocabulary.version() == initial);
+    REQUIRE_THROWS(vocabulary.set_backend(other_dbow_backend(initial)));
+    REQUIRE(vocabulary.backend() == initial);
     REQUIRE(vocabulary.size() == 64);
     DBoW2::BowVector     bow;
     DBoW2::FeatureVector nodes;
@@ -231,7 +233,7 @@ TEST_CASE("DBoW backends agree for every binary-vocabulary scoring and weighting
     vocabulary.transform(file.features, reference, reference_nodes, 4);
     vocabulary.transform(subset, candidate, candidate_nodes, 4);
     const auto expected_score = vocabulary.score(reference, candidate);
-    vocabulary.set_version(3);
+    vocabulary.set_backend(zenslam::bow_type::dbow3);
     DBoW2::BowVector     actual;
     DBoW2::FeatureVector actual_nodes;
     vocabulary.transform(subset, actual, actual_nodes, 4);
@@ -271,7 +273,7 @@ TEST_CASE("Vocabulary queries remain valid while the backend changes", "[dbow]")
     started.wait();
     for (int i = 0; i < 8; ++i)
     {
-        vocabulary.set_version(i % 2 + 2);
+        vocabulary.set_backend(i % 2 == 0 ? zenslam::bow_type::dbow3 : zenslam::bow_type::dbow2);
     }
     worker.request_stop();
     worker.join();
@@ -279,7 +281,10 @@ TEST_CASE("Vocabulary queries remain valid while the backend changes", "[dbow]")
     REQUIRE(queries.load() > 0);
 }
 #else
-TEST_CASE("Unavailable DBoW3 is rejected before loading a vocabulary", "[dbow]") { REQUIRE_THROWS_WITH(zenslam::place_vocabulary("missing.dbow3", 3), "Code not compiled with DBoW3"); }
+TEST_CASE("Unavailable DBoW3 is rejected before loading a vocabulary", "[dbow]")
+{
+    REQUIRE_THROWS_WITH(zenslam::place_vocabulary("missing.dbow3", zenslam::bow_type::dbow3), "Code not compiled with DBoW3");
+}
 #endif
 
 TEST_CASE("Generated TUM-VI FBOW vocabularies load and transform descriptors", "[dbow][fbow]")
@@ -302,7 +307,7 @@ TEST_CASE("Generated TUM-VI FBOW vocabularies load and transform descriptors", "
             continue;
         }
 #if ORB_SLAM3_HAS_FBOW
-        zenslam::place_vocabulary vocabulary(entry.filename, 4);
+        zenslam::place_vocabulary vocabulary(entry.filename, zenslam::bow_type::fbow);
         REQUIRE(vocabulary.descriptor_type() == entry.descriptor_type);
         REQUIRE(vocabulary.descriptor_size() == entry.descriptor_size);
         cv::Mat descriptors(16, entry.descriptor_size, entry.descriptor_type);
@@ -369,7 +374,7 @@ TEST_CASE("Full ORB binary vocabulary preserves DBoW word and node identities", 
     REQUIRE(vocabulary.score(expected, expected) == Catch::Approx(1));
     REQUIRE(score >= 0);
 #if ORB_SLAM3_HAS_DBOW3
-    vocabulary.set_version(3);
+    vocabulary.set_backend(zenslam::bow_type::dbow3);
     REQUIRE(vocabulary.size() == words);
     DBoW2::BowVector     actual;
     DBoW2::FeatureVector actual_nodes;

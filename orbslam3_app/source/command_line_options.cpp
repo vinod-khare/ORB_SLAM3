@@ -1,5 +1,7 @@
 #include "command_line_options.h"
 
+#include "bow_type.h"
+
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -101,7 +103,7 @@ command_line_options::command_line_options(int argc, char **argv)
         "keypoint.descriptor.type", po::value<std::string>(), "Keypoint descriptor (orb, sift, brisk, brief, freak, latch, beblid, teblid, daisy, vgg, boostdesc, surf)")(
         "tracking.matcher", po::value<std::string>(), "Descriptor matcher (brute_force, flann)")(
         "tracking.use_optical_flow", po::value<bool>()->implicit_value(true), "Enable or disable flow-first tracking")(
-        "dbow_version", po::value<int>(), "Place recognition backend: 2 (DBoW2), 3 (DBoW3) or 4 (FBOW; overrides YAML; default: 2)")(
+        "bow_type", po::value<std::string>(), "Place recognition backend: dbow2, dbow3 or fbow; overrides YAML (default: dbow2)")(
         "logging.pattern", po::value<std::string>(), "spdlog output pattern; overrides logging.pattern in YAML (default: %+, spdlog default)")(
         "logging.level", po::value<std::string>(), "spdlog level: trace, debug, info, warning, error, critical, off (overrides YAML; default: info)")(
         "ground_truth.path", po::value<std::string>(), "Ground-truth trajectory file (TUM text or EuRoC/TUM-VI CSV)")(
@@ -146,7 +148,7 @@ command_line_options::command_line_options(int argc, char **argv)
 
     settings_path = values["settings"].as<std::string>();
 
-    const auto settings = load_settings(settings_path);
+    const auto settings           = load_settings(settings_path);
     const auto settings_directory = std::filesystem::absolute(settings_path).parent_path();
     const auto vocabulary_value   = read_option(values, settings, "vocab", std::string{}, "vocabulary.path");
     if (vocabulary_value.empty())
@@ -169,12 +171,7 @@ command_line_options::command_line_options(int argc, char **argv)
         throw std::runtime_error("autostart=false requires the ImGui viewer");
     }
 
-    overrides.dbow_version = read_option(values, settings, "dbow_version", 2);
-
-    if (*overrides.dbow_version != 2 && *overrides.dbow_version != 3 && *overrides.dbow_version != 4)
-    {
-        throw std::runtime_error("dbow_version must be 2, 3 or 4");
-    }
+    overrides.bow_backend = zenslam::bow_type_from_string(read_option(values, settings, "bow_type", std::string("dbow2")));
 
     viewer.ground_truth_path = read_option(values, settings, "ground_truth.path", viewer.ground_truth_path);
     if (!viewer.ground_truth_path.empty() && !values.count("ground_truth.path"))
@@ -197,9 +194,9 @@ command_line_options::command_line_options(int argc, char **argv)
     }
     viewer.logging_pattern = read_option(values, settings, "logging.pattern", viewer.logging_pattern);
 
-    const auto root_value         = read_option(values, settings, "data.root", std::string{});
-    const auto root      = root_value.empty() ? settings_directory : ((values.count("data.root") ? std::filesystem::current_path() : settings_directory) / root_value).lexically_normal();
-    const auto read_path = [&](const std::string &key)
+    const auto root_value = read_option(values, settings, "data.root", std::string{});
+    const auto root       = root_value.empty() ? settings_directory : ((values.count("data.root") ? std::filesystem::current_path() : settings_directory) / root_value).lexically_normal();
+    const auto read_path  = [&](const std::string &key)
     {
         const auto value = read_option(values, settings, key, std::string{});
         return value.empty() ? std::string{} : (root / value).lexically_normal().string();

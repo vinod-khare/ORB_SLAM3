@@ -40,9 +40,9 @@ namespace
 struct kalibr_camera
 {
     zenslam::settings::camera_model_type type;
-    std::vector<float>                     parameters; // ORB-SLAM3 camera model parameters
-    std::vector<float>                     distortion; // OpenCV radtan coefficients, empty if none
-    cv::Size                               resolution;
+    std::vector<float>                   parameters; // ORB-SLAM3 camera model parameters
+    std::vector<float>                   distortion; // OpenCV radtan coefficients, empty if none
+    cv::Size                             resolution;
 };
 
 YAML::Node load_calibration(const std::filesystem::path &calibration_path)
@@ -124,7 +124,7 @@ kalibr_camera read_kalibr_camera(const YAML::Node &calibration, const std::strin
 
     if (distortion_model == "equidistant")
     {
-        result.type                   = zenslam::settings::kannala_brandt;
+        result.type     = zenslam::settings::kannala_brandt;
         const auto k1k4 = read_values<float>(camera["distortion_coeffs"], name + ".distortion_coeffs", 4, calibration_path);
         result.parameters.insert(result.parameters.end(), k1k4.begin(), k1k4.end());
     }
@@ -398,7 +398,7 @@ void settings::read_cameras(cv::FileStorage &settings)
             return found ? value : default_value;
         };
 
-        const auto last_column                                     = _original_image_size.width - 1;
+        const auto last_column                                    = _original_image_size.width - 1;
         static_cast<kannala_brandt8 &>(*_cameras[0]).lapping_area = {read_overlap("Camera1.overlappingBegin", 0), read_overlap("Camera1.overlappingEnd", last_column)};
         static_cast<kannala_brandt8 &>(*_cameras[1]).lapping_area = {read_overlap("Camera2.overlappingBegin", 0), read_overlap("Camera2.overlappingEnd", last_column)};
     }
@@ -415,8 +415,8 @@ void settings::read_cameras(cv::FileStorage &settings)
 void settings::read_image_info(cv::FileStorage &fSettings)
 {
     bool found;
-    _new_image_size = _original_image_size;
-    const auto newHeigh    = read_parameter<int>(fSettings, "Camera.newHeight", found, false);
+    _new_image_size     = _original_image_size;
+    const auto newHeigh = read_parameter<int>(fSettings, "Camera.newHeight", found, false);
     if (found)
     {
         _need_to_resize_left   = true;
@@ -558,19 +558,15 @@ void settings::read_features(cv::FileStorage &fSettings, const std::string &conf
     {
         _loop_closing_enabled = loop_closing.as<int>() != 0;
     }
-    _dbow_version = overrides.dbow_version ? *overrides.dbow_version : root["dbow_version"] ? root["dbow_version"].as<int>() : 2;
-    if (_dbow_version != 2 && _dbow_version != 3 && _dbow_version != 4)
-    {
-        throw std::runtime_error("dbow_version must be 2, 3 or 4");
-    }
+    _bow_type = overrides.bow_backend ? *overrides.bow_backend : root["bow_type"] ? bow_type_from_string(root["bow_type"].as<std::string>()) : bow_type::dbow2;
 #if !ORB_SLAM3_HAS_DBOW3
-    if (_dbow_version == 3)
+    if (_bow_type == bow_type::dbow3)
     {
         throw std::runtime_error("Code not compiled with DBoW3");
     }
 #endif
 #if !ORB_SLAM3_HAS_FBOW
-    if (_dbow_version == 4)
+    if (_bow_type == bow_type::fbow)
     {
         throw std::runtime_error("Code not compiled with FBOW");
     }
@@ -644,7 +640,7 @@ void settings::read_features(cv::FileStorage &fSettings, const std::string &conf
         throw std::runtime_error("Settings entry tracking must be a map");
     }
     const auto optical_flow_node = tracking_node["use_optical_flow"];
-    auto use_optical_flow  = 0;
+    auto       use_optical_flow  = 0;
 
     if (!optical_flow_node.empty())
     {
